@@ -31,7 +31,7 @@ export default {
  if(!base||!/^https:\/\/[a-z]{20}\.supabase\.co$/.test(base)||!key?.startsWith('sb_publishable_'))return unavailable()
  const call=(endpoint:string,auth?:string,body?:unknown)=>fetch(base+endpoint,{
    method:body?'POST':'GET',headers:{apikey:key,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},
-   body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(8000)
+   body:body?JSON.stringify(body):undefined,redirect:'manual',signal:AbortSignal.timeout(8000)
  })
  async function allowed(jwt:string){
   const r=await call('/auth/v1/user',jwt)

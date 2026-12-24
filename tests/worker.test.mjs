@@ -37,3 +37,14 @@ test('login with verified role returns only a protected cookie',async t=>{
  assert.match(r.headers.get('set-cookie'),/SameSite=Strict; Secure; HttpOnly/)
  assert.equal((await r.text()).includes('SAMPLE'),false)
 })
+test('do not follow upstream redirects with credentials',async t=>{
+ t.mock.method(globalThis,'fetch',async (url,init)=>{
+  assert.equal(init.redirect,'manual')
+  assert.ok(url.includes('categories.slug=eq.aksesori'))
+  return Response.redirect('https://example.invalid',302)
+ })
+ const r=await run('/api/catalog?q=aksesoris')
+ assert.equal(r.status,503)
+ assert.equal(r.headers.get('location'),null)
+ assert.equal(fetch.mock.calls[0].error,undefined)
+})
