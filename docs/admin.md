@@ -36,7 +36,7 @@ Buka **Penawaran**, **Reservasi** atau **Pesan masuk**, cari permintaan lalu ket
 - Pilih **Profil & keamanan** untuk mengubah nama atau kata sandi. Gunakan kata sandi unik setidaknya 12 karakter. Ketuk **Keluar** saat selesai.
 - Jika sesi berakhir saat mengedit, masuk lagi di tab lain dan coba simpan kembali. Bila ada konflik versi, salin perubahan Anda sebelum memuat ulang. Periksa versi terbaru agar perubahan pengelola lain tetap aman.
 - Jika lupa kata sandi, gunakan **Lupa kata sandi?**. Tautan hanya untuk penerima email. Jangan meneruskan tautan, kode atau kata sandi.
-- Sebelum mengandalkan pemulihan, verifikasi di Supabase **Authentication → URL Configuration** bahwa alamat pengalihan yang diizinkan memuat `https://hansbatik.hansbatikbanyumas.workers.dev/admin/login`. Uji email dan masuk ulang dengan pemilik akun. Tinjau kembali saat pindah domain.
+- Di Supabase **Authentication → URL Configuration**, Site URL dan Redirect URLs untuk situs uji telah diverifikasi mengarah ke `https://hansbatik.hansbatikbanyumas.workers.dev/admin/login`. Uji email dan masuk ulang dengan pemilik akun. Tinjau kembali saat pindah domain.
 
 ## Catatan teknis dan pengujian Fase 4
 
@@ -50,7 +50,14 @@ Migrasi `20261225073129_admin_content.sql` menambahkan galeri, thumbnail, urutan
 | Artikel, pratinjau tabel, pengaturan, CSV, XLSX, status reservasi | Lulus | Simulasi browser lokal. Simulasi impor diperbaiki agar memasukkan hasil ke daftar produk dan diuji ulang. |
 | Akses anonim, pengguna biasa, admin, draf, publikasi, harga tersembunyi, konflik versi dan referensi media | Lulus | tests/cms.sql pada Supabase dengan rollback. Data publik berubah dalam transaksi tanpa build ulang. |
 | Ubah status penawaran, reservasi dan pesan tanpa mengubah isi | Lulus | Data uji dilengkapi kolom wajib, lalu uji transaksi kembali lulus dan dibatalkan. |
-| Login pemilik, pemulihan email, unggah Storage dan penyimpanan lewat akun asli | Belum diuji | Memerlukan sesi pemilik di lingkungan online. |
+| Auto-deploy dari main | Lulus | Workers Builds menyelesaikan build dan deploy [rilis aplikasi](https://github.com/hansbatik/hansbatik/commit/750042a8233ee1bb4b37eb27a23dcc183f494801). Penanda revisi saat pengujian cocok dengan 750042a8233e. |
+| Akses publik dan proteksi dashboard | Lulus | 13 halaman publik merespons. Tanpa sesi, /admin dan /admin/crm mengarah ke login dan /api/cms menolak akses dengan 401. |
+| Login online akun admin, muat ulang dan keluar | Lulus | Ringkasan termuat, sesi tetap aktif setelah refresh, lalu akses ke /admin kembali meminta login setelah keluar. |
+| Formulir produk, kategori, varian dan artikel online | Lulus | Slug terbentuk otomatis, dua kategori tersedia, SKU muncul dan isian bertahan saat memilih Tetap mengedit. Tabel muncul di pratinjau. Isian simulasi dibuang sebelum disimpan. |
+| Navigasi online | Lulus | Penawaran, reservasi, pesan masuk, pustaka media dan pengaturan dapat dibuka dengan akun admin. |
+| URL pemulihan | Lulus | Alamat bawaan lama diganti dengan alamat login Hans Batik. Setelah muat ulang, Site URL dan daftar pengalihan menunjukkan alamat yang sama tanpa wildcard. |
+| Penerimaan email pemulihan dan penggantian kata sandi nyata | Belum diuji | Tidak ada email pemulihan yang dikirim atau kata sandi yang diubah dalam pemeriksaan ini. |
+| Unggah ke Storage dan simpan konten lewat dashboard online | Belum diuji | Pengujian berkas di browser memakai API lokal. Uji tulis database dijalankan dalam transaksi yang dibatalkan. |
 | HP Android fisik dan keyboard layar sentuh | Belum diuji | Perlu verifikasi perangkat nyata. |
 
 Gunakan database uji terpisah untuk pengulangan tes. Jangan mencatat token, alamat akun, isi permintaan atau tangkapan layar pelanggan dalam repositori.
