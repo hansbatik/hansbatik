@@ -15,7 +15,8 @@ function meta(props: PageProps) {
     canonical = origin + path
   const desc = (
     product?.description ||
-    article?.body ||
+    article?.seoDescription ||
+    article?.body.replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1') ||
     data.settings.seo ||
     title + ' · Seragam dan aksesori batik di Hans Batik Banyumas, Sokaraja.'
   ).slice(0, 160)
@@ -60,7 +61,9 @@ function meta(props: PageProps) {
         ? { offers: { '@type': 'Offer', price: product.price, priceCurrency: 'IDR', url: canonical } }
         : {}),
     })
-  const full = encode(title + ' · Hans Batik Banyumas')
+  const full = encode(
+    article?.seoTitle || (path === '/' && data.settings.seoTitle) || title + ' · Hans Batik Banyumas',
+  )
   return (
     '<title>' +
     full +

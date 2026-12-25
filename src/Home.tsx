@@ -1,3 +1,4 @@
+import { Story } from './Story'
 import { useState } from 'react'
 import {
   ArrowUpRight,
@@ -148,7 +149,7 @@ function Articles({ items }: { items: Article[] }) {
           {a.pic && <Picture pic={a.pic} alt={a.title} />}
           <small>{a.category}</small>
           <h3>{a.title}</h3>
-          <p>{a.body.slice(0, 115)}…</p>
+          <p>{a.body.replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1').slice(0, 115)}…</p>
           <span className="more">
             Baca artikel <ArrowUpRight size={16} />
           </span>
@@ -220,7 +221,12 @@ function Front(props: PageProps) {
     terbaru: data.products.length > 0 && (
       <>
         <h2>Koleksi terbaru</h2>
-        <Grid {...props} items={data.products.slice(0, 4)} />
+        <Grid
+          {...props}
+          items={[...data.products]
+            .sort((a, b) => b.created_at.localeCompare(a.created_at))
+            .slice(0, 4)}
+        />
         <a className="more" href="/katalog">
           Lihat seluruh katalog <ArrowUpRight />
         </a>
@@ -263,6 +269,19 @@ function Front(props: PageProps) {
       <>
         <h2>Inspirasi terbaru</h2>
         <Articles items={data.articles.slice(0, 3)} />
+      </>
+    ),
+    galeri: !!data.gallery?.length && (
+      <>
+        <h2>Galeri Hans Batik</h2>
+        <div className="grid">
+          {data.gallery.map((g, i) => (
+            <article key={i}>
+              <Picture pic={g.pic} alt={g.title} />
+              <h3>{g.title}</h3>
+            </article>
+          ))}
+        </div>
       </>
     ),
     lokasi: <Location data={data} />,
@@ -450,11 +469,7 @@ function Content(props: PageProps) {
             {article.category} · {article.date.slice(0, 10)}
           </small>
           {article.pic && <Picture pic={article.pic} alt={article.title} />}
-          {article.body
-            .split('\n')
-            .map((line, i) =>
-              line.startsWith('## ') ? <h2 key={i}>{line.slice(3)}</h2> : <p key={i}>{line}</p>,
-            )}
+          <Story text={article.body} />
           {article.product && (
             <a className="more" href={'/produk/' + article.product}>
               Lihat produk terkait <ArrowUpRight />

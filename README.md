@@ -1,6 +1,6 @@
 # Hans Batik Banyumas
 
-Fase 3. Situs uji dengan katalog dan halaman publik yang dirender di Worker, formulir permintaan dan login admin. [Panduan website dan data publik](docs/website.md)
+Fase 4. Katalog, halaman publik, formulir dan dashboard pengelolaan konten. [Panduan admin dari HP dan hasil uji](docs/admin.md) · [Website dan data publik](docs/website.md)
 
 ## Menjalankan proyek
 
@@ -18,7 +18,7 @@ Branch development untuk perubahan, main untuk rilis. Workers Builds hanya untuk
 
 Terapkan migrasi supabase/migrations sesuai urutan pada proyek kosong. Periksa riwayat sebelum mengulang. Peran admin ditentukan di private.admin_roles. Untuk instalasi baru, pengelola database yang sah dapat menetapkan satu email di private.pending_owner melalui kanal privat sebelum membuat pengguna email terkonfirmasi dari dashboard Supabase. Setelah itu periksa ID dan peran. Jangan memasukkan alamat pribadi ke repo. Matikan pendaftaran publik di pengaturan Auth. Tidak ada formulir daftar admin. Sesi memakai cookie HttpOnly, Secure dan SameSite Strict hingga satu jam. Masuk kembali bila kedaluwarsa.
 
-Jalankan tests/rls.sql hanya di lingkungan uji kosong dengan dua kategori awal. Skrip memakai transaksi dan rollback. Tabel operasional lain masih tertutup dari publik. Bucket hans-public hanya untuk gambar yang boleh diakses umum. Simpan dokumen serta gambar draf di hans-private. Hak penghapusan belum diberikan. Periksa salinan cadangan terpisah untuk database dan objek Storage sebelum memakai data riil.
+Jalankan tests/rls.sql hanya di lingkungan uji kosong dengan dua kategori awal. Skrip memakai transaksi dan rollback. Tabel operasional lain masih tertutup dari publik. Bucket hans-public hanya untuk gambar yang boleh diakses umum. Simpan dokumen serta gambar draf di hans-private. Penghapusan dari Storage melalui CMS dibatasi ke foto unggahan yang sudah dilepas dari pustaka. Periksa salinan cadangan terpisah untuk database dan objek Storage sebelum memakai data riil.
 
 Jika deployment bermasalah, pulihkan versi Worker terakhir yang teruji lewat Deployments, periksa binding dan uji ulang. Jika rilis pertama gagal, nonaktifkan rute uji. Rollback aplikasi tidak membatalkan perubahan database. Jangan hapus atau setel ulang data. Siapkan migrasi perbaikan tersendiri.
 

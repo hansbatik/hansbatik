@@ -1,4 +1,4 @@
-export type Photo = { path: string; alt: string }
+export type Photo = { path: string; alt: string; thumb?: string }
 type Display = Record<string, string | number | boolean>
 export type Product = {
   name: string
@@ -16,6 +16,8 @@ export type Product = {
   variants: { sku: string; price: number | null; options: Display }[]
 }
 export type Article = {
+  seoTitle?: string
+  seoDescription?: string
   title: string
   body: string
   category?: string
@@ -36,6 +38,7 @@ export type Store = {
   articles: Article[]
   categories: { name: string; slug: string }[]
   offers: Offer[]
+  gallery?: { title: string; pic: Photo }[]
   portfolio: { title: string; kind: string; pic: Photo }[]
   reviews: string[]
   faqs: { question: string; answer: string }[]
@@ -57,6 +60,7 @@ export type Store = {
       | 'uniform'
       | 'souvenir'
       | 'workshop'
+      | 'seoTitle'
       | 'seo'
       | 'sections',
       string
@@ -165,6 +169,7 @@ export function matchProducts(products: Product[], params: URLSearchParams) {
       inRange(p),
   )
   if (get('urut') === 'nama') result.sort((a, b) => a.name.localeCompare(b.name, 'id'))
+  if (get('urut') === 'terbaru') result.sort((a, b) => b.created_at.localeCompare(a.created_at))
   if (['murah', 'mahal'].includes(get('urut')))
     result.sort((a, b) =>
       a.price == null

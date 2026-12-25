@@ -44,7 +44,18 @@ export function SearchBox({
 }
 export function Picture({ pic, alt }: { pic?: Photo; alt: string }) {
   return (
-    <img className="picture" loading="lazy" src={photo(pic) || '/motif.svg'} alt={pic?.alt || alt} />
+    <img
+      className="picture"
+      srcSet={
+        pic?.thumb
+          ? photo({ ...pic, path: pic.thumb }) + ' 480w, ' + photo(pic) + ' 1600w'
+          : undefined
+      }
+      sizes="(max-width: 599px) 90vw, (max-width: 960px) 50vw, 38vw"
+      loading="lazy"
+      src={photo(pic) || '/motif.svg'}
+      alt={pic?.alt || alt}
+    />
   )
 }
 export function Share({ url, title }: { url: string; title: string }) {
@@ -212,7 +223,8 @@ export function Catalog(props: PageProps) {
             <label>
               Urutkan
               <select name="urut" defaultValue={val('urut')}>
-                <option value="">Terbaru</option>
+                <option value="">Rekomendasi</option>
+                <option value="terbaru">Terbaru</option>
                 <option value="nama">Nama A–Z</option>
                 <option value="murah">Harga terendah</option>
                 <option value="mahal">Harga tertinggi</option>

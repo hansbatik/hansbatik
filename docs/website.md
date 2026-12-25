@@ -12,10 +12,10 @@ Worker merender HTML pada setiap kunjungan melalui React dan mengambil proyeksi 
 
 - Kategori dan produk sama-sama harus terbit. Slug produk dan artikel memakai huruf kecil ASCII, angka, dan tanda hubung. Properti details produk yang tampil ialah kain, teknik, motif, ukuran, warna, minimum, estimasi, custom, dan perawatan. Opsi varian meliputi ukuran, warna, model, dan motif.
 - Gunakan product_images.position untuk urutan galeri. Portofolio memerlukan media_id, persetujuan dan publikasi. Isi kind dengan seragam, suvenir atau workshop agar tampil juga di halaman terkait.
-- Artikel mendukung kategori, foto utama, tautan produk dan paragraf teks biasa. Awali subjudul dengan dua tanda pagar dan spasi. Editor lanjutan masuk Fase 4.
+- Artikel mendukung kategori, foto utama, tautan produk dan paragraf teks biasa. Awali subjudul dengan dua tanda pagar dan spasi. Lihat panduan admin untuk editor artikel.
 - Paket dan kegiatan memakai details untuk isi, minimum, branding, harga, durasi, kapasitas, fasilitas, syarat, keterangan, serta image berupa ID media publik. Tanpa pilihan paket, permintaan umum tetap bisa diterima. Reservasi menunggu konfirmasi.
 - Konten site_settings.content mendukung announcement, title, subtitle, address, hours, whatsapp (angka internasional tanpa +), maps, instagram, facebook, tiktok, shopee, about, history, uniform, souvenir, workshop, seo serta ID media hero dan logo. Gunakan tautan resmi HTTPS saja. Untuk sections gunakan daftar dipisahkan koma dalam urutan tampilan yang diinginkan. Urutan awal adalah kategori,unggulan,terbaru,layanan,keunggulan,portofolio,testimoni,artikel,lokasi,penutup. Hilangkan nama satu bagian untuk menyembunyikannya. Foto asli belum ada. Ornamen di halaman utama bersifat dekoratif.
-- Antarmuka pengelolaan dari HP masuk Fase 4. Jangan mengisi kolom publik dengan catatan internal. Semua konten yang dikembalikan showcase() dapat dibaca pengunjung meski bagiannya tidak tampil di beranda.
+- Gunakan [dashboard dari HP](admin.md). Jangan mengisi kolom publik dengan catatan internal. Semua konten yang dikembalikan showcase() dapat dibaca pengunjung meski bagiannya tidak tampil di beranda.
 
 ## Formulir dan pengujian
 
