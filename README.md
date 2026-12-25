@@ -1,6 +1,6 @@
 # Hans Batik Banyumas
 
-Fase 5. [Panduan CRM](docs/crm.md) · Katalog, halaman publik, formulir dan dashboard pengelolaan konten. [Panduan admin dari HP dan hasil uji](docs/admin.md) · [Website dan data publik](docs/website.md)
+Fase 6. [Laporan uji, kesiapan peluncuran, biaya, domain dan pemulihan](docs/peluncuran.md) · [Panduan CRM](docs/crm.md) · Katalog, halaman publik, formulir dan dashboard pengelolaan konten. [Panduan admin dari HP dan hasil uji](docs/admin.md) · [Website dan data publik](docs/website.md)
 
 ## Menjalankan proyek
 

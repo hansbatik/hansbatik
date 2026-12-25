@@ -42,7 +42,17 @@ export function SearchBox({
     </form>
   )
 }
-export function Picture({ pic, alt }: { pic?: Photo; alt: string }) {
+export function Picture({
+  pic,
+  alt,
+  priority = false,
+  thumb = false,
+}: {
+  pic?: Photo
+  alt: string
+  priority?: boolean
+  thumb?: boolean
+}) {
   return (
     <img
       className="picture"
@@ -51,8 +61,9 @@ export function Picture({ pic, alt }: { pic?: Photo; alt: string }) {
           ? photo({ ...pic, path: pic.thumb }) + ' 480w, ' + photo(pic) + ' 1600w'
           : undefined
       }
-      sizes="(max-width: 599px) 90vw, (max-width: 960px) 50vw, 38vw"
-      loading="lazy"
+      sizes={thumb ? '80px' : '(max-width: 599px) 90vw, (max-width: 960px) 50vw, 38vw'}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       src={photo(pic) || '/motif.svg'}
       alt={pic?.alt || alt}
     />
@@ -298,7 +309,7 @@ export function ProductPage(props: PageProps & { product: Product }) {
                 aria-label="Perbesar foto"
                 onClick={() => modal.current?.showModal()}
               >
-                <Picture pic={images[image]} alt={p.name} />
+                <Picture priority pic={images[image]} alt={p.name} />
                 <ZoomIn />
               </button>
               {images.length > 1 && (
@@ -310,7 +321,7 @@ export function ProductPage(props: PageProps & { product: Product }) {
                       aria-pressed={i === image}
                       aria-label={'Foto ' + (i + 1)}
                     >
-                      <Picture pic={pic} alt={p.name} />
+                      <Picture thumb pic={pic} alt={p.name} />
                     </button>
                   ))}
                 </div>

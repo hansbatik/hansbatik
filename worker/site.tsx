@@ -1,3 +1,4 @@
+import { productionOrigin, pageData, pageQuery, robots, descriptions } from './publicPage'
 import { renderToString } from 'react-dom/server.edge'
 import api from './index'
 import { Home } from '../src/Home'
@@ -17,7 +18,8 @@ function meta(props: PageProps) {
     product?.description ||
     article?.seoDescription ||
     article?.body.replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1') ||
-    data.settings.seo ||
+    (path === '/' && data.settings.seo) ||
+    descriptions[path] ||
     title + ' · Seragam dan aksesori batik di Hans Batik Banyumas, Sokaraja.'
   ).slice(0, 160)
   const pic = photo(product?.images[0] || article?.pic || data.settings.hero) || origin + '/logo.webp'
@@ -50,6 +52,7 @@ function meta(props: PageProps) {
       url: canonical,
       ...(article.pic ? { image: pic } : {}),
     })
+  const firstPrice = product?.variants[0]?.price ?? product?.price
   if (product)
     schema.push({
       '@type': 'Product',
@@ -57,8 +60,8 @@ function meta(props: PageProps) {
       sku: product.code,
       description: product.description || undefined,
       ...(product.images.length ? { image: pic } : {}),
-      ...(product.price_mode === 'fixed' && product.price !== null
-        ? { offers: { '@type': 'Offer', price: product.price, priceCurrency: 'IDR', url: canonical } }
+      ...(product.price_mode === 'fixed' && firstPrice != null
+        ? { offers: { '@type': 'Offer', price: firstPrice, priceCurrency: 'IDR', url: canonical } }
         : {}),
     })
   const full = encode(
@@ -75,7 +78,7 @@ function meta(props: PageProps) {
     full +
     '"><meta property="og:description" content="' +
     encode(desc) +
-    '"><meta property="og:type" content="' +
+    '"><meta property="og:locale" content="id_ID"><meta property="og:type" content="' +
     (article ? 'article' : 'website') +
     '"><meta property="og:url" content="' +
     encode(canonical) +
@@ -141,13 +144,16 @@ export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url),
       path = url.pathname
+    const live = productionOrigin(url.origin, env.PUBLIC_ORIGIN)
+    if (path === '/robots.txt') {
+      if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
+      return new Response(request.method === 'GET' ? robots(url.origin, live) : null, {
+        headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' },
+      })
+    }
     if (path === '/api/permintaan') return submit(request, env)
     if (/^\/(admin|api)(\/|$)/.test(path)) return api.fetch(request, env)
-    if (
-      /^\/(assets\/|logo\.webp$|motif\.svg$|robots\.txt$|worker-version\.json$|favicon\.ico$)/.test(
-        path,
-      )
-    )
+    if (/^\/(assets\/|logo\.webp$|motif\.svg$|worker-version\.json$|favicon\.ico$)/.test(path))
       return env.ASSETS.fetch(request)
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
     if ((path.length > 1 && path.endsWith('/')) || path === '/index.html') {
@@ -177,22 +183,25 @@ export default {
           headers: {
             'content-type': 'application/xml; charset=utf-8',
             'cache-control': 'no-store',
-            'x-robots-tag': 'noindex',
+            ...(live && !offline ? {} : { 'x-robots-tag': 'noindex' }),
           },
         },
       )
     }
+    const query = pageQuery(url)
     const props = {
-      data,
+      data: pageData(data, path, query),
       path,
       origin: url.origin,
-      query: url.search.slice(0, 1500),
+      query,
       offline,
       today: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
     }
     const { missing } = resolvePage(data, path)
+    const indexable = live && !missing && !offline && !url.search
     const body = renderToString(<Home {...props} />)
     const html = (await base.text())
+      .replace('noindex,nofollow', indexable ? 'index,follow' : 'noindex,nofollow')
       .replace(/<title>.*?<\/title>/, () => meta(props))
       .replace('<!--app-->', () => body)
       .replace(
@@ -203,7 +212,7 @@ export default {
     for (const key of ['etag', 'content-length', 'content-encoding', 'last-modified'])
       headers.delete(key)
     headers.set('cache-control', 'no-store')
-    headers.set('x-robots-tag', 'noindex, nofollow')
+    headers.set('x-robots-tag', indexable ? 'index, follow' : 'noindex, nofollow')
     return new Response(request.method === 'HEAD' ? null : html, {
       headers,
       status: offline && /^\/(produk|blog)\//.test(path) ? 503 : missing ? 404 : 200,

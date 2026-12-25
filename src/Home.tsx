@@ -1,5 +1,5 @@
 import { Story } from './Story'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   ArrowUpRight,
   Menu,
@@ -468,7 +468,7 @@ function Content(props: PageProps) {
           <small>
             {article.category} · {article.date.slice(0, 10)}
           </small>
-          {article.pic && <Picture pic={article.pic} alt={article.title} />}
+          {article.pic && <Picture priority pic={article.pic} alt={article.title} />}
           <Story text={article.body} />
           {article.product && (
             <a className="more" href={'/produk/' + article.product}>
@@ -546,9 +546,17 @@ export function Home(props: PageProps) {
     s = data.settings,
     { title, group } = resolvePage(data, path)
   const [menu, toggle] = useState(false)
+  useEffect(() => {
+    if (menu) document.querySelector<HTMLAnchorElement>('#nav a')?.focus()
+  }, [menu])
   const brand = (
     <a className="brand" href="/">
-      <img width="50" height="50" src={photo(s.logo) || '/logo.webp'} alt="" />
+      <img
+        width="50"
+        height="50"
+        src={photo(s.logo?.thumb ? { ...s.logo, path: s.logo.thumb } : s.logo) || '/logo.webp'}
+        alt=""
+      />
       Hans Batik
     </a>
   )

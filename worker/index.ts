@@ -1,6 +1,8 @@
+import { productionOrigin } from './publicPage.ts'
 import { cms } from './cms.ts'
 type Env = {
   ASSETS: Fetcher
+  PUBLIC_ORIGIN?: string
   AUTH_LIMIT?: { limit: (o: { key: string }) => Promise<{ success: boolean }> }
   SUPABASE_URL?: string
   SUPABASE_PUBLISHABLE_KEY?: string
@@ -130,7 +132,9 @@ export default {
         if (path === '/api/recover') {
           if (typeof body?.email !== 'string' || body.email.length > 254 || !body.email.includes('@'))
             return reply({}, 400)
-          const dest = 'https://hansbatik.hansbatikbanyumas.workers.dev/admin/login'
+          const dest = productionOrigin(url.origin, env.PUBLIC_ORIGIN)
+            ? url.origin + '/admin/login'
+            : 'https://hansbatik.hansbatikbanyumas.workers.dev/admin/login'
           const r = await call(
             '/auth/v1/recover?redirect_to=' + encodeURIComponent(dest),
             undefined,
