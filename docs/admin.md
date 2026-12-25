@@ -29,7 +29,7 @@ Buka [halaman masuk](https://hansbatik.hansbatikbanyumas.workers.dev/admin/login
 
 ## Menangani permintaan
 
-Buka **Penawaran**, **Reservasi** atau **Pesan masuk**, cari permintaan lalu ketuk **Tinjau**. Periksa tanggal dan ketersediaan sebelum mengonfirmasi reservasi. Pilih status lalu simpan. Perubahan status tidak mengirim pesan otomatis. Patuhi pilihan pelanggan yang tidak ingin dihubungi. Menu CRM mengarahkan ke daftar permintaan selama Fase 4.
+Buka **Penawaran**, **Reservasi** atau **Pesan masuk**, cari permintaan lalu ketuk **Tinjau**. Periksa tanggal dan ketersediaan sebelum mengonfirmasi reservasi. Pilih status lalu simpan. Perubahan status tidak mengirim pesan otomatis. Patuhi pilihan pelanggan yang tidak ingin dihubungi. Ketuk **Buka prospek** untuk melihat [riwayat di CRM](crm.md).
 
 ## Sesi dan pemulihan
 

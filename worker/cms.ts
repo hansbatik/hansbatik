@@ -23,6 +23,7 @@ const validWebp = (bytes: Uint8Array) => {
 }
 export async function cms({ base, key, token, request }: Options) {
   const path = new URL(request.url).pathname
+  const crm = path === '/api/crm'
   const remote = (
     endpoint: string,
     method: string,
@@ -50,7 +51,7 @@ export async function cms({ base, key, token, request }: Options) {
     return Array.isArray(removed) && removed.length === prefixes.length
   }
   if (request.method === 'GET') {
-    const r = await remote('/rest/v1/rpc/cms_read', 'POST', '{}')
+    const r = await remote(crm ? '/rest/v1/rpc/crm_read' : '/rest/v1/rpc/cms_read', 'POST', '{}')
     return r.ok ? send(await r.json()) : problem('Data belum dapat dimuat.', 503)
   }
   const size = Number(request.headers.get('content-length') || 0)
@@ -112,16 +113,31 @@ export async function cms({ base, key, token, request }: Options) {
       : problem('Kata sandi gagal diubah. Masuk kembali atau minta tautan baru.')
   }
   if (!data.entity || !data.item || typeof data.item !== 'object') return problem('Lengkapi isian.')
-  const r = await save({
-    entity: data.entity,
-    item: data.item,
-    remove_item: data.remove_item === true,
-  })
+  const r = crm
+    ? await remote(
+        '/rest/v1/rpc/crm_write',
+        'POST',
+        JSON.stringify({ entity: data.entity, item: data.item }),
+      )
+    : await save({
+        entity: data.entity,
+        item: data.item,
+        remove_item: data.remove_item === true,
+      })
   if (!r.ok) {
     const err = await r.json<{ code: string; message: string }>().catch(() => null)
     const code = err?.code,
       msg = err?.message
     if (msg === 'STALE') return problem('Data telah berubah. Muat ulang sebelum menyimpan lagi.', 409)
+    if (crm && (code === '23505' || msg === 'DUPLICATE'))
+      return problem(
+        data.entity === 'deal'
+          ? 'Nomor transaksi sudah tercatat.'
+          : data.entity === 'template'
+            ? 'Template telah diubah. Muat ulang data.'
+            : 'Nama impor atau WhatsApp sudah tercatat. Periksa juga sampah.',
+        409,
+      )
     if (code === '23503' || msg === 'LINKED')
       return problem('Data masih digunakan. Lepaskan dari konten terkait terlebih dahulu.', 409)
     if (code === '23505') return problem('Kode, SKU, nama kategori atau slug sudah digunakan.', 409)
@@ -133,7 +149,7 @@ export async function cms({ base, key, token, request }: Options) {
     )
   }
   const saved = await r.json<{ path: string; thumb_path: string }>()
-  if (data.entity === 'media' && data.remove_item === true) {
+  if (!crm && data.entity === 'media' && data.remove_item === true) {
     if (!(await clean([saved.path, saved.thumb_path]).catch(() => false)))
       return send({ warning: 'Entri dihapus. Penghapusan berkas di Storage belum terkonfirmasi.' })
   }

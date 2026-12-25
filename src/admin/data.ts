@@ -251,7 +251,7 @@ export async function request<T = Row>(path: string, body?: unknown): Promise<T>
           },
   )
   const result = await res.json<Row>().catch(() => null)
-  if (res.status === 401 && ['cms', 'media', 'password'].includes(path))
+  if (res.status === 401 && ['cms', 'crm', 'media', 'password'].includes(path))
     throw Error('Sesi berakhir. Masuk kembali di tab lain, lalu coba simpan lagi.')
   if (!res.ok || !result)
     throw Error(

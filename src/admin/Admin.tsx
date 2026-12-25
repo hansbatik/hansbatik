@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { useEffect, useState, useRef } from 'react'
 import {
   LayoutDashboard,
@@ -260,6 +261,7 @@ function Importer({
     </div>
   )
 }
+const CRM = lazy(() => import('./CRM'))
 const paths: Record<string, string> = { products: 'produk', articles: 'blog' }
 function Console() {
   const [data, setData] = useState<Snapshot>(),
@@ -275,6 +277,7 @@ function Console() {
   const side = useRef<HTMLDialogElement>(null),
     confirm = useRef<HTMLDialogElement>(null)
   const dirty = useRef(false)
+  const [leadId, focusLead] = useState('')
   const type = section === 'variants' ? 'products' : section
   const open = (key: string, row?: Row) => {
     show('')
@@ -282,7 +285,7 @@ function Console() {
     setEdit({ type: key, row })
     window.scrollTo(0, 0)
   }
-  function go(next: string, push = true, force = false) {
+  function go(next: string, push = true, force = false, customerId = '') {
     if (busy || (!force && dirty.current && !window.confirm('Kembali tanpa menyimpan perubahan?')))
       return
     dirty.current = false
@@ -294,6 +297,8 @@ function Console() {
         '',
         route === 'crm' ? '/admin/crm' : route === 'dashboard' ? '/admin' : '/admin?bagian=' + route,
       )
+    if (section === 'crm' && route !== 'crm') refresh()
+    focusLead(customerId)
     select(route)
     find('')
     choose('')
@@ -449,20 +454,16 @@ function Console() {
       return <Importer busyChange={lock} data={d} back={() => go('products')} saved={saved} />
     if (section === 'crm')
       return (
-        <section>
-          <h2>CRM</h2>
-          <p>
-            Pengelolaan tahapan prospek dan tindak lanjut akan tersedia di Fase 5. Permintaan yang
-            sudah masuk dapat ditinjau sekarang.
-          </p>
-          <div className="tools">
-            {requests.map((k) => (
-              <button className="light" key={k} onClick={() => go(k)}>
-                {labels[k]}
-              </button>
-            ))}
-          </div>
-        </section>
+        <Suspense fallback={<p role="status">Memuat CRM…</p>}>
+          <CRM
+            initialId={leadId}
+            data={d}
+            busyChange={lock}
+            changed={(value) => {
+              dirty.current = value
+            }}
+          />
+        </Suspense>
       )
     if (section === 'dashboard') {
       const newItems = requests
@@ -679,6 +680,11 @@ function Console() {
                     <Edit3 size={16} />
                     {inbound ? 'Tinjau' : section === 'variants' ? 'Edit varian' : 'Edit'}
                   </button>
+                  {inbound && r.customer_id && (
+                    <button className="light" onClick={() => go('crm', true, false, r.customer_id)}>
+                      Buka prospek
+                    </button>
+                  )}
                   {section === 'products' && (
                     <button
                       aria-label={'Duplikasi ' + r.name}
@@ -741,7 +747,11 @@ function Console() {
           <button
             aria-label="Muat ulang data"
             disabled={busy || loading || !!edit || ['settings', 'profile'].includes(section)}
-            onClick={refresh}
+            onClick={() => {
+              if (dirty.current && !window.confirm('Muat ulang dan abaikan perubahan?')) return
+              dirty.current = false
+              refresh()
+            }}
           >
             <RefreshCw size={18} />
           </button>

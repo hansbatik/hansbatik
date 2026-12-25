@@ -29,6 +29,7 @@ export default {
       '/api/session',
       '/api/catalog',
       '/api/cms',
+      '/api/crm',
       '/api/media',
       '/api/password',
       '/api/recover',
@@ -44,7 +45,7 @@ export default {
         '/api/recover',
         '/api/recovery',
       ].includes(path) ||
-      (path === '/api/cms' && req.method === 'POST')
+      (['/api/cms', '/api/crm'].includes(path) && req.method === 'POST')
     if (post ? req.method !== 'POST' : req.method !== 'GET') return reply({}, 405)
     if (
       post &&
@@ -169,7 +170,7 @@ export default {
         return reply({ ok: true }, 200, sessionCookie('', 0))
       }
       if (!token || !(await allowed(token))) return admin ? go('/admin/login') : denied()
-      if (['/api/cms', '/api/password', '/api/media'].includes(path))
+      if (['/api/cms', '/api/crm', '/api/password', '/api/media'].includes(path))
         return await cms({ base, key, token, request: req })
       return admin ? shell() : reply({ admin: true })
     } catch {
