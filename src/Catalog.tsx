@@ -1,0 +1,386 @@
+import { useRef, useState, useEffect } from 'react'
+import {
+  ArrowUpRight,
+  Search,
+  SlidersHorizontal,
+  ZoomIn,
+  Share2,
+  X,
+  MessageCircle,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
+import {
+  photo,
+  contact,
+  price,
+  matchProducts,
+  money,
+  type Product,
+  type Photo,
+  type Store,
+  type PageProps,
+} from './model'
+export function SearchBox({
+  value = '',
+  placeholder = 'Cari seragam atau aksesori',
+  action = '/katalog',
+}) {
+  return (
+    <form className="search" action={action} role="search">
+      <input
+        aria-label={placeholder}
+        name="q"
+        type="search"
+        defaultValue={value}
+        maxLength={64}
+        placeholder={placeholder}
+      />
+      <button aria-label="Cari">
+        <Search />
+      </button>
+    </form>
+  )
+}
+export function Picture({ pic, alt }: { pic?: Photo; alt: string }) {
+  return (
+    <img className="picture" loading="lazy" src={photo(pic) || '/motif.svg'} alt={pic?.alt || alt} />
+  )
+}
+export function Share({ url, title }: { url: string; title: string }) {
+  const [msg, set] = useState('')
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        set('Tautan disalin')
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') set(url)
+    }
+  }
+  return (
+    <>
+      <button type="button" className="plain" onClick={share}>
+        <Share2 size={18} />
+        Bagikan
+      </button>
+      <small role="status">{msg}</small>
+    </>
+  )
+}
+export function Facts({ items }: { items: Record<string, string | number | boolean> }) {
+  return (
+    <dl>
+      {Object.entries(items)
+        .filter(([, v]) => v !== '')
+        .map(([k, v]) => (
+          <div key={k}>
+            <dt>
+              {k === 'minimum' ? 'Minimum pesanan' : k === 'estimasi' ? 'Estimasi produksi' : k}
+            </dt>
+            <dd>
+              {typeof v === 'boolean'
+                ? v
+                  ? 'Ya'
+                  : 'Tidak'
+                : k === 'harga' && typeof v === 'number'
+                  ? money(v)
+                  : v}
+            </dd>
+          </div>
+        ))}
+    </dl>
+  )
+}
+export function Grid({
+  items,
+  data,
+  origin,
+  today,
+}: {
+  items: Product[]
+  data: Store
+  origin: string
+  today: string
+}) {
+  return (
+    <div className="grid products">
+      {items.map((p) => {
+        const link = '/produk/' + p.slug
+        const recent = Date.parse(today) - Date.parse(p.created_at) < 30 * 86400000
+        return (
+          <article key={p.slug} className="product">
+            <a href={link}>
+              <div className="tile">
+                <Picture pic={p.images[0]} alt="" />
+                {(p.featured || recent) && <b>{p.featured ? 'Unggulan' : 'Terbaru'}</b>}
+              </div>
+              <small>
+                {data.categories.find((c) => c.slug === p.category)?.name}{' '}
+                {p.availability && ' · ' + p.availability}
+              </small>
+              <h3>{p.name}</h3>
+              <strong>{price(p)}</strong>
+              <span className="more">
+                Lihat detail <ArrowUpRight size={16} />
+              </span>
+            </a>
+            <a
+              className="plain"
+              href={contact(data).chat(
+                'saya ingin bertanya tentang ' + p.name + ' (' + p.code + '). ' + origin + link,
+              )}
+            >
+              <MessageCircle size={16} />
+              Tanya via WhatsApp
+            </a>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
+export function Catalog(props: PageProps) {
+  const { data, query } = props,
+    params = new URLSearchParams(query)
+  const val = (s: string) => params.get(s) || ''
+  const [limit, setLimit] = useState(12)
+  const items = matchProducts(data.products, params)
+  const filters = ['kategori', 'teknik', 'min', 'max', 'status', 'urut'].some((k) => val(k))
+  const unique = (v: unknown[]) => [
+    ...new Set(v.filter((x): x is string => typeof x === 'string' && !!x)),
+  ]
+  return (
+    <>
+      <form className="filters" action="/katalog">
+        <div className="search">
+          <input
+            type="search"
+            name="q"
+            aria-label="Cari produk"
+            placeholder="Nama, kode, atau motif"
+            defaultValue={val('q')}
+            maxLength={64}
+          />
+          <button aria-label="Cari">
+            <Search />
+          </button>
+        </div>
+        <details open={filters}>
+          <summary>
+            <SlidersHorizontal size={18} />
+            Filter & urutkan
+          </summary>
+          <div className="fields">
+            <label>
+              Kategori
+              <select name="kategori" defaultValue={val('kategori')}>
+                <option value="">Semua kategori</option>
+                {data.categories.map((c) => (
+                  <option value={c.slug} key={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Teknik
+              <select name="teknik" defaultValue={val('teknik')}>
+                <option value="">Semua teknik</option>
+                {unique(data.products.map((p) => p.details.teknik)).map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Ketersediaan
+              <select name="status" defaultValue={val('status')}>
+                <option value="">Semua status</option>
+                {unique(data.products.map((p) => p.availability)).map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            {['min', 'max'].map((k, i) => (
+              <label key={k}>
+                Harga {i ? 'maksimum' : 'minimum'} (Rp)
+                <input type="number" min="0" name={k} defaultValue={val(k)} />
+              </label>
+            ))}
+            <label>
+              Urutkan
+              <select name="urut" defaultValue={val('urut')}>
+                <option value="">Terbaru</option>
+                <option value="nama">Nama A–Z</option>
+                <option value="murah">Harga terendah</option>
+                <option value="mahal">Harga tertinggi</option>
+              </select>
+            </label>
+          </div>
+          <div className="actions">
+            <button className="btn">Terapkan</button>
+            <a href="/katalog">Hapus filter</a>
+          </div>
+        </details>
+      </form>
+      {items.length ? (
+        <>
+          <p role="status">{items.length} produk</p>
+          <Grid {...props} items={items.slice(0, limit)} />
+          {limit < items.length && (
+            <button className="btn" onClick={() => setLimit(limit + 12)}>
+              Muat lebih banyak
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="notice">
+          <h2>
+            {props.offline
+              ? 'Katalog sedang tidak tersedia'
+              : data.products.length
+                ? 'Belum ada hasil yang cocok'
+                : 'Sedang mencari batik tertentu?'}
+          </h2>
+          <p>Kirim kebutuhan Anda agar kami bisa membantu memilih motif dan mengecek ketersediaan.</p>
+          <a
+            className="btn gold"
+            href={contact(data).chat(
+              'saya ingin melihat pilihan ' +
+                (val('q') ||
+                  data.categories.find((c) => c.slug === val('kategori'))?.name ||
+                  'batik') +
+                '.',
+            )}
+          >
+            Tanya koleksi via WhatsApp <ArrowUpRight size={17} />
+          </a>
+        </div>
+      )}
+    </>
+  )
+}
+export function ProductPage(props: PageProps & { product: Product }) {
+  const { product: p, origin, path, data } = props,
+    [image, setImage] = useState(0),
+    [index, setIndex] = useState(0),
+    modal = useRef<HTMLDialogElement>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => setReady(true), [])
+  const variant = p.variants[index],
+    images = p.images
+  const label = (v: typeof variant) => [v.sku, ...Object.values(v.options)].join(' · ')
+  const related = data.products
+    .filter((i) => i.category === p.category && i.slug !== p.slug)
+    .slice(0, 4)
+  return (
+    <>
+      <div className="split">
+        <div>
+          {images.length ? (
+            <>
+              <button
+                className="zoom"
+                aria-label="Perbesar foto"
+                onClick={() => modal.current?.showModal()}
+              >
+                <Picture pic={images[image]} alt={p.name} />
+                <ZoomIn />
+              </button>
+              {images.length > 1 && (
+                <div className="thumbs">
+                  {images.map((pic, i) => (
+                    <button
+                      key={pic.path}
+                      onClick={() => setImage(i)}
+                      aria-pressed={i === image}
+                      aria-label={'Foto ' + (i + 1)}
+                    >
+                      <Picture pic={pic} alt={p.name} />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <dialog ref={modal} aria-label="Foto produk">
+                <button aria-label="Tutup" onClick={() => modal.current?.close()}>
+                  <X />
+                </button>
+                <img src={photo(images[image])} alt={images[image].alt || p.name} />
+                {images.length > 1 && (
+                  <div className="actions">
+                    <button
+                      aria-label="Sebelumnya"
+                      onClick={() => setImage((image + images.length - 1) % images.length)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    {image + 1} / {images.length}
+                    <button
+                      aria-label="Berikutnya"
+                      onClick={() => setImage((image + 1) % images.length)}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                )}
+              </dialog>
+            </>
+          ) : (
+            <p>Hubungi kami untuk melihat foto produk ini.</p>
+          )}
+        </div>
+        <div>
+          <small>
+            {p.code} {p.availability && ' · ' + p.availability}
+          </small>
+          <h2>{price(p, variant?.price)}</h2>
+          <p>{p.description}</p>
+          {variant && (
+            <label>
+              Pilih varian
+              <select
+                disabled={!ready}
+                value={index}
+                onChange={(e) => setIndex(Number(e.target.value))}
+              >
+                {p.variants.map((v, i) => (
+                  <option key={v.sku} value={i}>
+                    {label(v)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <Facts items={p.details} />
+          <div className="actions">
+            <a
+              className="btn gold"
+              href={contact(data).chat(
+                'saya ingin bertanya tentang ' +
+                  p.name +
+                  ' (' +
+                  p.code +
+                  ')' +
+                  (variant ? ', varian ' + label(variant) : '') +
+                  '. ' +
+                  origin +
+                  path,
+              )}
+            >
+              Tanya via WhatsApp
+            </a>
+            <Share url={origin + path} title={p.name} />
+          </div>
+        </div>
+      </div>
+      {related.length > 0 && (
+        <section>
+          <h2>Koleksi terkait</h2>
+          <Grid {...props} items={related} />
+        </section>
+      )}
+    </>
+  )
+}

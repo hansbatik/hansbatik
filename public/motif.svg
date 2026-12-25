@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 650" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sea" x2="1" y2=".45"><stop stop-color="#183962"/><stop offset=".66" stop-color="#0b2449"/><stop offset="1" stop-color="#203f62"/></linearGradient>
+ <pattern id="grain" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)"><g fill="#dbc3a2" opacity=".35"><circle cx="3" cy="3" r="1"/><circle cx="12" cy="12" r="1"/></g></pattern>
+ <g id="petal" fill="#ffdda3" stroke="#102848" stroke-width="2">
+ <path d="M0 0C-5-24-53-41-19-79Q-6-90 0-107Q6-90 19-79C53-41 5-24 0 0Z"/>
+ <path d="M0-7C-3-37-37-45-16-75L0-95 16-75C37-45 3-37 0-7Z" fill="#153259"/>
+ <path d="M0-24C-1-38-27-54-9-73L0-83 9-73C27-54 1-38 0-24Z" fill="#e79756"/>
+ <path d="M0-32Q-18-58 0-74Q18-58 0-32Z" fill="#fff0bd"/>
+ <path d="M0-42V-65M-3-43L-21-65M3-43L21-65"/>
+ <path d="M-13-31Q-37-59-6-85M13-31Q37-59 6-85" fill="none" stroke="#ffda95" stroke-linecap="round" stroke-dasharray=".5 5"/>
+ </g>
+ <g id="floret"><use href="#petal" transform="rotate(0)"/>
+<use href="#petal" transform="rotate(36)"/>
+<use href="#petal" transform="rotate(72)"/>
+<use href="#petal" transform="rotate(108)"/>
+<use href="#petal" transform="rotate(144)"/>
+<use href="#petal" transform="rotate(180)"/>
+<use href="#petal" transform="rotate(216)"/>
+<use href="#petal" transform="rotate(252)"/>
+<use href="#petal" transform="rotate(288)"/>
+<use href="#petal" transform="rotate(324)"/><circle r="31" fill="#ffdb9b" stroke="#0c2844" stroke-width="3"/><circle r="25" fill="#b94930"/><circle r="20" fill="none" stroke="#fff1c1" stroke-width="4" stroke-dasharray="2 5"/><circle r="12" fill="#132b50"/><circle r="6" fill="#fdda8e"/></g>
+ <g id="leaf" stroke="#ffda96" stroke-width="2" fill="#183558"><path d="M0 0Q-30-19-31-48T-12-94L0-134 14-95Q41-78 30-41T0 0Z"/><path d="M0-8Q-44-55-7-94L0-117 6-93Q46-55 0-8" fill="#ffdaa0"/><path d="M0-8V-98M0-21L-23-50M0-32L-26-63M0-45L-23-73M0-60L-17-82M0-71L-11-88M0-21L23-50M0-32L26-63M0-45L23-73M0-60L17-82M0-71L11-88" stroke="#163057"/></g>
+ <g id="vine">
+ <path d="M-120 165Q-130 13-52-36C35-85 148-21 118 68S0 94 7 55Q13 24 40 42" fill="none" stroke="#e8a057" stroke-width="7"/>
+ <path d="M-108 165Q-120 22-42-29C35-72 135-16 106 65S10 87 16 56" fill="none" stroke="#ffedbf" stroke-dasharray="1 8" stroke-linecap="round" stroke-width="3.4"/>
+ <use href="#leaf" transform="translate(-121 112) rotate(-34) scale(.78)"/><use href="#leaf" transform="translate(-121 81) rotate(53) scale(.76)"/>
+ <use href="#leaf" transform="translate(-104 22) rotate(-15) scale(.81)"/><use href="#leaf" transform="translate(-78 -17) rotate(14) scale(.65)"/>
+ <use href="#leaf" transform="translate(93 3) rotate(67) scale(.56)"/><use href="#leaf" transform="translate(125 33) rotate(100) scale(.6)"/>
+ <use href="#floret" transform="translate(39 44) scale(.41)"/></g>
+ <pattern id="garden" patternUnits="userSpaceOnUse" width="520" height="520" patternTransform="rotate(-16) scale(1.03)">
+ <use href="#vine" transform="translate(148 84)"/><use href="#vine" transform="translate(372 436) rotate(180)"/>
+ <use href="#vine" transform="translate(436 148) rotate(90)"/><use href="#vine" transform="translate(84 372) rotate(270)"/>
+ <use href="#floret" transform="translate(260 260) rotate(17) scale(1.13)"/>
+ <use href="#floret" transform="scale(.98)"/><use href="#floret" transform="translate(520 0) scale(.98)"/><use href="#floret" transform="translate(0 520) scale(.98)"/><use href="#floret" transform="translate(520 520) scale(.98)"/>
+ </pattern>
+</defs>
+<rect width="100%" height="100%" fill="url(#sea)"/><rect width="100%" height="100%" fill="url(#grain)"/><rect width="100%" height="100%" fill="url(#garden)"/>
+</svg>

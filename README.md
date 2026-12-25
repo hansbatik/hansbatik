@@ -1,6 +1,6 @@
 # Hans Batik Banyumas
 
-Fase 2. Fondasi situs uji untuk seragam dan aksesori batik. Konsep C versi cerah, dengan pencarian langsung dan dua jalur konsultasi. Logo menggantikan foto utama sampai materi asli tersedia. Data produk hanya tampil jika produk dan kategori diterbitkan.
+Fase 3. Situs uji dengan katalog dan halaman publik yang dirender di Worker, formulir permintaan dan login admin. [Panduan website dan data publik](docs/website.md)
 
 ## Menjalankan proyek
 
@@ -8,7 +8,7 @@ Gunakan Node 24 LTS sesuai .node-version. Pasang dengan `npm ci`. Salin nama var
 
 - `npm run dev` membangun aplikasi lalu membuka Wrangler lokal. Jalankan ulang setelah mengubah antarmuka.
 - `npm test` menjalankan uji Worker dengan layanan tiruan. `npm run typecheck` memeriksa tipe.
-- `npm run cf:build` menjalankan pemeriksaan, tes, prarender HTML, pembuatan penanda revisi dan dry run Worker. Butuh checkout Git dengan HEAD yang valid atau metadata Workers Builds.
+- `npm run cf:build` menjalankan pemeriksaan, tes, pembuatan aset antarmuka, pembuatan penanda revisi dan dry run Worker. Butuh checkout Git dengan HEAD yang valid atau metadata Workers Builds.
 - `npm run cf:preview` membuka hasil build terakhir di runtime lokal.
 - `npm run cf:deploy` hanya untuk lingkungan Cloudflare yang telah diotorisasi dan build yang lulus.
 
