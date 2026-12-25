@@ -48,3 +48,10 @@ test('do not follow upstream redirects with credentials',async t=>{
  assert.equal(r.headers.get('location'),null)
  assert.equal(fetch.mock.calls[0].error,undefined)
 })
+test('logout clears the session and prevents caching even without a cookie', async () => {
+  const result = await run('/api/logout', post)
+  assert.equal(result.status, 200)
+  assert.equal(result.headers.get('cache-control'), 'no-store')
+  assert.match(result.headers.get('set-cookie'), /^__Host-hans=; .*Secure; HttpOnly; Path=\/; Max-Age=0$/)
+  assert.deepEqual(await result.json(), {ok: true})
+})
