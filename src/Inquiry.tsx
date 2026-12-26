@@ -1,13 +1,85 @@
 import { useRef, useState, useEffect } from 'react'
-import { CheckCircle2, ArrowUpRight } from 'lucide-react'
-import { contact, inquiryKind, type PageProps } from './model'
+import { CheckCircle2, ArrowUpRight, ArrowDown, MessageCircle } from 'lucide-react'
+import {
+  contact,
+  inquiryKind,
+  workshopChoices,
+  workshopPanel,
+  workshopPrice,
+  type Offer,
+  type PageProps,
+} from './model'
 import { Facts, Picture } from './Catalog'
+
+function WorkshopCard({
+  offer,
+  selected,
+  choose,
+  chat,
+}: {
+  offer: Offer
+  selected: boolean
+  choose: () => void
+  chat: (message: string) => string
+}) {
+  const panel = workshopPanel(offer)
+  const { keterangan, harga, ...facts } = offer.details
+  return (
+    <article className="workshop-card">
+      {offer.pic ? (
+        <Picture pic={offer.pic} alt={offer.name} />
+      ) : (
+        panel >= 0 && (
+          <span className={'workshop-art craft-' + panel}>
+            <span className="workshop-panel">
+              <img
+                src="/ilustrasi/workshop.webp"
+                width={1620}
+                height={540}
+                alt={'Ilustrasi kegiatan ' + offer.name}
+              />
+            </span>
+            <span className="art-caption">Ilustrasi</span>
+          </span>
+        )
+      )}
+      <h3>{offer.name}</h3>
+      {keterangan && <p>{keterangan}</p>}
+      {Object.keys(facts).length > 0 && <Facts items={facts} />}
+      <div className="workshop-price">
+        <small>Harga per peserta</small>
+        <a
+          className="more"
+          aria-label={workshopPrice(offer) + ' · Tanya harga ' + offer.name + ' via WhatsApp'}
+          href={chat(
+            'saya tertarik dengan kegiatan ' +
+              offer.name +
+              '. Berapa harga per peserta dan berapa lama kegiatannya? Mohon info jadwal dan fasilitasnya juga.',
+          )}
+        >
+          <MessageCircle size={17} />
+          {workshopPrice(offer)}
+        </a>
+      </div>
+      <button
+        type="button"
+        className={'btn' + (selected ? ' gold' : '')}
+        aria-pressed={selected}
+        aria-label={'Pilih kegiatan ' + offer.name}
+        onClick={choose}
+      >
+        {selected ? 'Dipilih' : 'Pilih kegiatan'}
+        {selected ? <CheckCircle2 size={18} /> : <ArrowDown size={17} />}
+      </button>
+    </article>
+  )
+}
 export function Inquiry({ path, data, today, offline, query }: PageProps) {
   const kind = inquiryKind(path),
     work = kind === 'workshop',
     uniform = kind === 'seragam',
     message = kind === 'kontak'
-  const choices = data.offers.filter((o) => o.kind === kind)
+  const choices = work ? workshopChoices(data.offers) : data.offers.filter((o) => o.kind === kind)
   const requested = new URLSearchParams(query).get('produk')
   const item =
     path === '/aksesori' && requested
@@ -28,7 +100,11 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
     sent = useRef(false),
     panel = useRef<HTMLDivElement>(null)
   const title = work ? 'Ajukan tanggal kunjungan' : message ? 'Kirim pesan' : 'Minta penawaran'
-  const focus = () => requestAnimationFrame(() => panel.current?.focus())
+  const focus = () =>
+    requestAnimationFrame(() => {
+      panel.current?.focus({ preventScroll: true })
+      panel.current?.scrollIntoView({ block: 'start' })
+    })
   async function submit(form: HTMLFormElement) {
     if (sent.current) return
     const values = Object.fromEntries(new FormData(form))
@@ -67,7 +143,23 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
   }
   return (
     <>
-      {choices.length > 0 && (
+      {work && choices.length > 0 && (
+        <section aria-label="Pilihan kegiatan" className="workshops">
+          {choices.map((o) => (
+            <WorkshopCard
+              key={o.id}
+              offer={o}
+              selected={choice === o.id}
+              chat={contact(data).chat}
+              choose={() => {
+                pick(o.id)
+                focus()
+              }}
+            />
+          ))}
+        </section>
+      )}
+      {!work && choices.length > 0 && (
         <div className="grid">
           {choices.map((o) => (
             <article key={o.id}>
@@ -94,7 +186,7 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
             {message
               ? 'Tanyakan alamat, koleksi, atau kebutuhan lainnya.'
               : work
-                ? 'Beri tahu kami jumlah peserta dan tanggal yang Anda inginkan. Jadwal menunggu konfirmasi admin.'
+                ? 'Sampaikan perkiraan jumlah peserta dan tanggal kunjungan. Untuk outing class sekolah, tulis kelas atau rentang usia peserta di kolom catatan. Jadwal menunggu konfirmasi admin.'
                 : 'Sebutkan kebutuhan dan jumlah pesanan agar kami bisa menyiapkan penawaran yang sesuai.'}
           </p>
           <a
@@ -113,7 +205,7 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
             Konsultasi WhatsApp <ArrowUpRight size={17} />
           </a>
         </div>
-        <div ref={panel} tabIndex={-1} id="formulir" className="panel">
+        <div ref={panel} tabIndex={-1} id="formulir" className="panel" aria-label={title}>
           {done ? (
             <div role="status">
               <CheckCircle2 size={36} />
@@ -136,6 +228,19 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
             >
               <fieldset disabled={!ready || busy}>
                 <legend>Kolom bertanda * wajib diisi.</legend>
+                {(work || choices.length > 0) && (
+                  <label>
+                    {work ? 'Kegiatan' : 'Paket'}
+                    <select name="choice" value={choice} onChange={(e) => pick(e.target.value)}>
+                      <option value="">Diskusikan dengan admin</option>
+                      {choices.map((o) => (
+                        <option value={o.id} key={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label>
                   {work ? 'Nama penanggung jawab' : 'Nama'} *
                   <input name="name" required autoComplete="name" minLength={2} maxLength={90} />
@@ -161,19 +266,6 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
                       Kota
                       <input name="city" autoComplete="address-level2" maxLength={90} />
                     </label>
-                    {!uniform && (work || choices.length > 0) && (
-                      <label>
-                        {work ? 'Kegiatan' : 'Paket'}
-                        <select name="choice" value={choice} onChange={(e) => pick(e.target.value)}>
-                          <option value="">Diskusikan dengan admin</option>
-                          {choices.map((o) => (
-                            <option value={o.id} key={o.id}>
-                              {o.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    )}
                     <label>
                       Jumlah {work ? 'peserta' : 'pesanan'} *
                       <input
@@ -204,7 +296,7 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
                       </label>
                     )}
                     <label>
-                      {work ? 'Tanggal kunjungan *' : 'Tenggat yang diharapkan'}
+                      {work ? 'Usulan tanggal kunjungan *' : 'Tenggat yang diharapkan'}
                       <input type="date" name="date" min={today} required={work} />
                     </label>
                   </>
@@ -214,6 +306,11 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
                   <textarea
                     rows={4}
                     name="notes"
+                    placeholder={
+                      work
+                        ? 'Misalnya kelas 4 SD, usia 9–10 tahun, ingin berkunjung pagi hari.'
+                        : undefined
+                    }
                     defaultValue={item ? 'Saya ingin meminta penawaran untuk ' + subject + '.' : ''}
                     maxLength={800}
                     required={message}

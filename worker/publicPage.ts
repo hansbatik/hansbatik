@@ -146,7 +146,7 @@ export const descriptions: Record<string, string> = {
   '/aksesori':
     'Pilih tas, dompet, pouch, dan hampers batik untuk sehari-hari atau hadiah. Minta foto, harga, dan penawaran dari Hans Batik.',
   '/workshop':
-    'Ajukan tanggal workshop membatik atau outing class di Sokaraja, Banyumas. Isi jumlah peserta dan tunggu konfirmasi jadwal dari admin.',
+    'Pilih workshop membatik, melukis gerabah, atau melukis tampah di Hans Batik, Sokaraja. Tanyakan harga per peserta dan ajukan jadwal outing class.',
   '/kontak':
     'Lihat lokasi Hans Batik di Sokaraja, jam operasional, petunjuk arah, dan cara menghubungi toko melalui WhatsApp atau formulir.',
   '/tentang':

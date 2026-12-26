@@ -48,12 +48,7 @@ const services = [
     icon: Paintbrush,
     title: 'Workshop & outing class',
     intro:
-      'Rencanakan kunjungan kelompok ke Sokaraja. Tanyakan pilihan kegiatan membatik atau melukis gerabah yang sesuai dengan usia peserta.',
-    steps: [
-      'Pilih tanggal dan perkirakan jumlah peserta.',
-      'Tanyakan biaya per peserta, durasi, kapasitas, dan fasilitas.',
-      'Tunggu konfirmasi jadwal serta persiapan dari admin.',
-    ],
+      'Ajak teman sekelas, keluarga, atau komunitas berkreasi di Hans Batik, Sokaraja. Pilih kegiatan untuk rombongan Anda, lalu ajukan tanggal kunjungan.',
   },
 ]
 function Services() {
@@ -160,18 +155,33 @@ function Articles({ items }: { items: Article[] }) {
     </div>
   )
 }
-function FAQ({ data }: { data: Store }) {
+function FAQ({ data, workshop = false }: { data: Store; workshop?: boolean }) {
   const questions = [
-    {
-      question: 'Bagaimana cara mengecek ketersediaan?',
-      answer:
-        'Buka katalog, pilih produk dan variannya, lalu gunakan tombol WhatsApp untuk menanyakan stok kepada kami.',
-    },
-    {
-      question: 'Bagaimana meminta penawaran seragam?',
-      answer:
-        'Isi formulir Seragam dengan jumlah kebutuhan. Anda juga bisa menyertakan pilihan bahan dan tenggat.',
-    },
+    ...(workshop
+      ? [
+          {
+            question: 'Bagaimana memilih kegiatan untuk outing class sekolah?',
+            answer:
+              'Jika masih ragu, pilih “Diskusikan dengan admin” pada formulir. Sertakan usia peserta, jumlah pendamping, dan tujuan pembelajaran agar kami bisa membantu memilih kegiatan.',
+          },
+          {
+            question: 'Berapa biaya dan durasi kegiatan?',
+            answer:
+              'Ketuk “Hubungi kami” pada kegiatan yang Anda minati. Sebutkan jumlah peserta dan tanggal rencana kunjungan untuk menanyakan harga, durasi, kapasitas, serta perlengkapan yang perlu dibawa.',
+          },
+        ]
+      : [
+          {
+            question: 'Bagaimana cara mengecek ketersediaan?',
+            answer:
+              'Buka katalog, pilih produk dan variannya, lalu gunakan tombol WhatsApp untuk menanyakan stok kepada kami.',
+          },
+          {
+            question: 'Bagaimana meminta penawaran seragam?',
+            answer:
+              'Isi formulir Seragam dengan jumlah kebutuhan. Anda juga bisa menyertakan pilihan bahan dan tenggat.',
+          },
+        ]),
     {
       question: 'Apakah tanggal workshop langsung terpesan?',
       answer: 'Tanggal baru pasti setelah admin memeriksa ketersediaan dan memberikan konfirmasi.',
@@ -451,14 +461,27 @@ function Content(props: PageProps) {
       </>
     )
   const service = services.find((x) => x.slug === path)
+  if (service && path === '/workshop')
+    return (
+      <>
+        <div className="workshop-intro">
+          <p>{s.workshop || service.intro}</p>
+          <a className="more" href={contact(data).maps}>
+            <MapPin size={17} />
+            Lokasi kegiatan
+          </a>
+        </div>
+        <Inquiry {...props} />
+        <Portfolio data={data} kind="workshop" />
+        <h2>Pertanyaan umum</h2>
+        <FAQ data={data} workshop />
+      </>
+    )
   if (service)
     return (
       <>
         <div className="split intro">
-          <p>
-            {(path === '/seragam' ? s.uniform : path === '/aksesori' ? s.souvenir : s.workshop) ||
-              service.intro}
-          </p>
+          <p>{(path === '/seragam' ? s.uniform : s.souvenir) || service.intro}</p>
           {service.steps ? (
             <ol>
               {service.steps.map((t) => (
@@ -630,7 +653,7 @@ export function Home(props: PageProps) {
           {brand}
           <nav aria-label="Utama" id="nav" className={menu ? 'open' : ''}>
             {links.map(([label, url], i) => (
-              <a key={url} className={i > 3 ? 'mobile' : ''} href={url}>
+              <a key={url} className={i > 4 ? 'mobile' : ''} href={url}>
                 {label}
               </a>
             ))}

@@ -45,6 +45,22 @@ export type Offer = {
   details: Display
   pic?: Photo
 }
+// Reading order of the three panels in workshop.webp.
+const workshopNames = ['Membatik', 'Melukis Gerabah', 'Melukis Tampah']
+export function workshopPanel(offer: Offer) {
+  return offer.kind === 'workshop' && !offer.pic ? workshopNames.indexOf(offer.name) : -1
+}
+export function workshopChoices(offers: Offer[]) {
+  const rank = (o: Offer) => {
+    const index = workshopNames.indexOf(o.name)
+    return index < 0 ? workshopNames.length : index
+  }
+  return offers.filter((o) => o.kind === 'workshop').sort((a, b) => rank(a) - rank(b))
+}
+export function workshopPrice(offer: Offer) {
+  const value = offer.details.harga
+  return typeof value === 'number' ? money(value) : 'Hubungi kami'
+}
 export type Store = {
   products: Product[]
   articles: Article[]

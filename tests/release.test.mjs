@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { empty, matchProducts, productTile, price } from '../src/model.ts'
+import {
+  empty,
+  matchProducts,
+  productTile,
+  price,
+  workshopPanel,
+  workshopChoices,
+  workshopPrice,
+} from '../src/model.ts'
 test('uniform illustrations follow the SKU and yield to product photos', () => {
   const p = { category: 'seragam', images: [], code: 'HB-SRG-01', price_mode: 'contact', price: null }
   assert.deepEqual(
@@ -148,4 +156,27 @@ test('accessory page keeps legacy offers, portfolio and the requested item outsi
   )
   assert.equal(result.portfolio[0].kind, 'Aksesori')
   assert.deepEqual(result.offers, [{ kind: 'suvenir' }])
+})
+
+test('published workshop cards match the illustration order and defer to uploaded photos', () => {
+  const offers = ['Melukis Tampah', 'Membatik', 'Melukis Gerabah', 'Baru'].map((name) => ({
+    name,
+    kind: 'workshop',
+    details: {},
+  }))
+  const data = { ...empty, offers: [...offers, { name: 'Paket', kind: 'suvenir' }] }
+  const results = workshopChoices(pageData(data, '/workshop', '').offers)
+  assert.deepEqual(
+    results.map((o) => o.name),
+    ['Membatik', 'Melukis Gerabah', 'Melukis Tampah', 'Baru'],
+  )
+  assert.deepEqual(results.map(workshopPanel), [0, 1, 2, -1])
+  assert.equal(workshopPanel({ ...results[0], pic: { path: 'real.webp' } }), -1)
+  assert.equal(workshopPanel({ ...results[0], kind: 'suvenir' }), -1)
+  assert.equal(pageData(data, '/aksesori', '').offers.length, 1)
+})
+test('workshops have a contact price until a numeric fee is published', () => {
+  for (const harga of [undefined, null, ''])
+    assert.equal(workshopPrice({ details: { harga } }), 'Hubungi kami')
+  assert.equal(workshopPrice({ details: { harga: 42500 } }), 'Rp42.500')
 })
