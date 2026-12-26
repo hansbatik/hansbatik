@@ -1,16 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { empty, matchProducts, uniformArt, price } from '../src/model.ts'
+import { empty, matchProducts, productTile, price } from '../src/model.ts'
 test('uniform illustrations follow the SKU and yield to product photos', () => {
   const p = { category: 'seragam', images: [], code: 'HB-SRG-01', price_mode: 'contact', price: null }
   assert.deepEqual(
-    [1, 2, 3, 4].map((i) => uniformArt({ ...p, code: 'HB-SRG-0' + i })),
-    ['korpri', 'kahuripan', 'lurik', 'parang-lumbon'],
+    [1, 2, 3, 4].map((i) => productTile({ ...p, code: 'HB-SRG-0' + i })),
+    ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
   )
   assert.equal(price(p), 'Hubungi kami')
-  assert.equal(uniformArt({ ...p, images: [{ path: 'real.webp' }] }), undefined)
-  assert.equal(uniformArt({ ...p, code: 'HB-SRG' }), undefined)
-  assert.equal(uniformArt({ ...p, category: 'aksesori' }), undefined)
+  assert.equal(productTile({ ...p, images: [{ path: 'real.webp' }] }), undefined)
+  assert.equal(productTile({ ...p, code: 'HB-SRG' }), undefined)
+  assert.equal(productTile({ ...p, category: 'aksesori' }), undefined)
 })
 import { pageData, pageQuery, productionOrigin, robots } from '../worker/publicPage.ts'
 test('staging stays blocked, only one approved custom HTTPS origin may be indexed', () => {
@@ -114,4 +114,38 @@ test('search can find a use case without passing the entire description to a nor
   const query = 'q=seragam+sekolah'
   const data = pageData({ ...empty, products: [product] }, '/katalog', query)
   assert.equal(matchProducts(data.products, new URLSearchParams(query)).length, 1)
+})
+
+test('accessory art stays separate from uniforms and yields to real photos', () => {
+  const p = { category: 'aksesori', images: [], code: 'HB-AKS-01' }
+  assert.deepEqual(
+    [1, 2, 3, 4].map((i) => productTile({ ...p, code: 'HB-AKS-0' + i })),
+    ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+  )
+  assert.equal(productTile({ ...p, category: 'seragam' }), undefined)
+  assert.equal(productTile({ ...p, images: [{ path: 'tas.webp' }] }), undefined)
+})
+test('accessory page keeps legacy offers, portfolio and the requested item outside its four cards', () => {
+  const data = {
+    ...empty,
+    offers: [{ kind: 'suvenir' }, { kind: 'workshop' }],
+    portfolio: [{ kind: 'Suvenir' }],
+    products: [
+      ...Array.from({ length: 7 }, (_, i) => ({
+        category: 'aksesori',
+        code: 'item-' + i,
+        images: [],
+      })),
+      { category: 'seragam', images: [] },
+    ],
+  }
+  const query = pageQuery(new URL('https://example.invalid/aksesori?produk=item-6&other=x'))
+  assert.equal(query, 'produk=item-6')
+  const result = pageData(data, '/aksesori', query)
+  assert.deepEqual(
+    result.products.map((p) => p.code),
+    ['item-0', 'item-1', 'item-2', 'item-3', 'item-6'],
+  )
+  assert.equal(result.portfolio[0].kind, 'Aksesori')
+  assert.deepEqual(result.offers, [{ kind: 'suvenir' }])
 })

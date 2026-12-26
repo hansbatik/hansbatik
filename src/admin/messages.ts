@@ -4,7 +4,7 @@ const intro = 'Halo {pic}, perkenalkan saya {nama_sales} dari Hans Batik Purwoke
 export const defaults: Record<string, string> = {
   Perkenalan:
     intro +
-    'Kami membantu tim {instansi} menyiapkan seragam dan suvenir bermotif Banyumasan. Bolehkah saya kirim contoh desain untuk bahan pertimbangan?',
+    'Kami membantu tim {instansi} menyiapkan seragam dan aksesori batik. Bolehkah saya kirim contoh desain untuk bahan pertimbangan?',
   'Izin kirim katalog':
     intro +
     'Kami punya beberapa pilihan {produk} yang bisa disesuaikan dengan kebutuhan acara. Apakah berkenan jika saya kirim katalognya?',
@@ -100,9 +100,9 @@ export function offers(data: Snapshot) {
               ? 'Hubungi kami'
               : currency(r.details.harga),
           image: r.details.image,
-          url: k === 'packages' ? '/suvenir' : '/workshop',
+          url: k === 'packages' ? '/aksesori' : '/workshop',
           detail: r.details.isi || r.details.fasilitas || r.details.keterangan || '',
-          kind: k === 'packages' ? 'Suvenir' : 'Workshop',
+          kind: k === 'packages' ? 'Aksesori' : 'Workshop',
         })),
     ),
   ]

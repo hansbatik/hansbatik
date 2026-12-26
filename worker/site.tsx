@@ -65,7 +65,7 @@ function meta(props: PageProps) {
         : {}),
     })
   const full = encode(
-    article?.seoTitle || (path === '/' && data.settings.seoTitle) || title + ' · Hans Batik Banyumas',
+    article?.seoTitle || (path === '/' && data.settings.seoTitle) || title + ' · Hans Batik',
   )
   return (
     '<title>' +
@@ -160,6 +160,10 @@ export default {
     )
       return env.ASSETS.fetch(request)
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
+    if (path === '/suvenir' || path === '/suvenir/') {
+      url.pathname = '/aksesori'
+      return Response.redirect(url, 301)
+    }
     if ((path.length > 1 && path.endsWith('/')) || path === '/index.html') {
       url.pathname = path === '/index.html' ? '/' : path.replace(/\/+$/, '')
       return Response.redirect(url, 301)

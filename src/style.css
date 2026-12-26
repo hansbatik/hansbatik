@@ -989,17 +989,17 @@ dialog .actions {
   left: auto;
   right: 0;
 }
-.uniform-art img {
+.product-art img {
   width: 200%;
   height: 200%;
   top: 0;
 }
-.uniform-art.kahuripan img,
-.uniform-art.parang-lumbon img {
+.product-art.top-right img,
+.product-art.bottom-right img {
   left: -100%;
 }
-.uniform-art.lurik img,
-.uniform-art.parang-lumbon img {
+.product-art.bottom-left img,
+.product-art.bottom-right img {
   top: -100%;
 }
 .art-note {
@@ -1209,9 +1209,6 @@ a:hover .category-art {
   font-size: 1.38rem;
 }
 @media (max-width: 599px) {
-  .illustrated .copy h1 br:last-of-type {
-    display: none;
-  }
   .illustrated .copy h1 {
     font-size: clamp(43px, 11vw, 62px);
   }

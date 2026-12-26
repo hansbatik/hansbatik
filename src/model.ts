@@ -15,16 +15,18 @@ export type Product = {
   images: Photo[]
   variants: { sku: string; price: number | null; options: Display }[]
 }
-// Quadrants of seragam.webp. A published photo always takes priority.
-const uniformTiles = new Map([
-  ['HB-SRG-01', 'korpri'],
-  ['HB-SRG-02', 'kahuripan'],
-  ['HB-SRG-03', 'lurik'],
-  ['HB-SRG-04', 'parang-lumbon'],
+// Codes in reading order on each illustration sheet. Photos take priority.
+const sheets = new Map([
+  ['seragam', ['HB-SRG-01', 'HB-SRG-02', 'HB-SRG-03', 'HB-SRG-04']],
+  ['aksesori', ['HB-AKS-01', 'HB-AKS-02', 'HB-AKS-03', 'HB-AKS-04']],
 ])
-export function uniformArt(p: Product) {
-  return p.category === 'seragam' && !p.images.length ? uniformTiles.get(p.code) : undefined
+const quadrants = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
+export function productTile(p: Product) {
+  const index = sheets.get(p.category)?.indexOf(p.code) ?? -1
+  return !p.images.length && index >= 0 ? quadrants[index] : undefined
 }
+// Preserve the existing CRM segment and package associations.
+export const inquiryKind = (path: string) => (path === '/aksesori' ? 'suvenir' : path.slice(1))
 export type Article = {
   seoTitle?: string
   seoDescription?: string
@@ -88,10 +90,10 @@ export const empty: Store = {
   faqs: [],
 }
 export const pages: Record<string, string> = {
-  '/': 'Batik Banyumasan di Purwokerto',
+  '/': 'Batik untuk Nusantara',
   '/katalog': 'Katalog Batik',
   '/seragam': 'Seragam Batik Custom',
-  '/suvenir': 'Suvenir & Seminar Kit',
+  '/aksesori': 'Aksesori',
   '/workshop': 'Workshop & Outing Class',
   '/tentang': 'Tentang Hans Batik',
   '/portofolio': 'Portofolio',
@@ -150,6 +152,20 @@ export function matchProducts(products: Product[], params: URLSearchParams) {
   const query = get('q')
     .toLowerCase()
     .replace(/aksesoris/g, 'aksesori')
+    .split(/\s+/)
+  const matches = (p: Product) => {
+    if (!query[0]) return true
+    const codes = [p.code, ...p.variants.map((v) => v.sku)].join(' ').toLowerCase()
+    const text = [p.name, p.description, p.category, p.details.motif, p.details.teknik]
+      .join(' ')
+      .toLowerCase()
+    // Short words like 'tas' should not match the end of 'identitas'.
+    const words = text.split(/[^\p{L}\p{N}]+/u)
+    return query.every(
+      (t) =>
+        codes.includes(t) || (t.length <= 3 ? words.some((w) => w.startsWith(t)) : text.includes(t)),
+    )
+  }
   const inRange = (p: Product) =>
     (!get('min') && !get('max')) ||
     (p.price_mode !== 'contact' &&
@@ -158,22 +174,7 @@ export function matchProducts(products: Product[], params: URLSearchParams) {
       (!get('max') || p.price <= Number(get('max'))))
   let result = products.filter(
     (p) =>
-      query
-        .split(/\s+/)
-        .every((t) =>
-          [
-            p.name,
-            p.code,
-            p.description,
-            p.category,
-            p.details.motif,
-            p.details.teknik,
-            ...p.variants.map((v) => v.sku),
-          ]
-            .join(' ')
-            .toLowerCase()
-            .includes(t),
-        ) &&
+      matches(p) &&
       (!get('kategori') || get('kategori') === p.category) &&
       (!get('teknik') || get('teknik') === p.details.teknik) &&
       (!get('status') || get('status') === p.availability) &&

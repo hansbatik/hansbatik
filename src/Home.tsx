@@ -9,7 +9,6 @@ import {
   Shirt,
   ShoppingBag,
   Paintbrush,
-  Gift,
   Clock3,
   Search,
 } from 'lucide-react'
@@ -18,7 +17,7 @@ import {
   resolvePage,
   photo,
   contact,
-  uniformArt,
+  productTile,
   type PageProps,
   type Store,
   type Article,
@@ -39,16 +38,10 @@ const services = [
     ],
   },
   {
-    slug: '/suvenir',
-    icon: Gift,
-    title: 'Suvenir & seminar kit',
-    intro:
-      'Untuk acara sekolah, kantor, atau komunitas, ceritakan tema acara dan siapa penerimanya. Kami bantu membahas pilihan aksesori batik sesuai anggaran.',
-    steps: [
-      'Tentukan jumlah penerima dan anggaran.',
-      'Diskusikan isi paket, kemasan, dan penempatan logo.',
-      'Konfirmasikan contoh desain, minimum pesanan, dan harga dengan admin.',
-    ],
+    slug: '/aksesori',
+    icon: ShoppingBag,
+    title: 'Aksesori',
+    intro: 'Temukan tas, dompet, dan pouch untuk sehari-hari atau pilih hampers batik untuk hadiah.',
   },
   {
     slug: '/workshop',
@@ -241,7 +234,7 @@ function Front(props: PageProps) {
         <Grid {...props} items={featured} />
       </>
     ),
-    terbaru: data.products.some((p) => p.images.length || uniformArt(p)) && (
+    terbaru: data.products.some((p) => p.images.length || productTile(p)) && (
       <>
         <h2>Koleksi terbaru</h2>
         <Grid
@@ -345,18 +338,9 @@ function Front(props: PageProps) {
         <div className="wrap">
           <div className="copy">
             <div className="tag">
-              Hans Batik <em>/</em> Purwokerto
+              Hans Batik <em>/</em> Indonesia
             </div>
-            <h1>
-              {s.title || (
-                <>
-                  Banyumas
-                  <br />
-                  dalam Setiap <br />
-                  Motif
-                </>
-              )}
-            </h1>
+            <h1>{s.title || pages['/']}</h1>
             {s.subtitle && <p>{s.subtitle}</p>}
             <SearchBox />
             <div className="actions">
@@ -416,7 +400,7 @@ const notes: Record<string, string[][]> = {
     ],
     [
       '02  Ceritakan kebutuhan',
-      'Ketuk Tanya via WhatsApp untuk meninjau draf berisi nama dan kode produk. Untuk seragam atau suvenir, isi formulir penawaran.',
+      'Ketuk Tanya via WhatsApp untuk meninjau draf berisi nama dan kode produk. Untuk seragam atau aksesori, isi formulir penawaran.',
     ],
     [
       '03  Periksa kembali',
@@ -472,14 +456,25 @@ function Content(props: PageProps) {
       <>
         <div className="split intro">
           <p>
-            {(path === '/seragam' ? s.uniform : path === '/suvenir' ? s.souvenir : s.workshop) ||
+            {(path === '/seragam' ? s.uniform : path === '/aksesori' ? s.souvenir : s.workshop) ||
               service.intro}
           </p>
-          <ol>
-            {service.steps.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ol>
+          {service.steps ? (
+            <ol>
+              {service.steps.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ol>
+          ) : (
+            <div className="actions">
+              <a className="btn" href="#formulir">
+                Minta penawaran
+              </a>
+              <a href="/katalog?kategori=aksesori" className="more">
+                Lihat katalog <ArrowUpRight size={17} />
+              </a>
+            </div>
+          )}
         </div>
         {path === '/seragam' && (
           <div className="actions uniform-actions">
@@ -496,11 +491,8 @@ function Content(props: PageProps) {
             </a>
           </div>
         )}
-        {path === '/seragam' && (
-          <Grid
-            {...props}
-            items={data.products.filter((p) => p.category === 'seragam').slice(0, 4)}
-          />
+        {(path === '/seragam' || path === '/aksesori') && (
+          <Grid {...props} items={data.products.slice(0, 4)} />
         )}
         <Portfolio data={data} kind={path.slice(1)} />
         <Inquiry {...props} />
@@ -613,9 +605,8 @@ export function Home(props: PageProps) {
   const links = [
     ['Katalog', '/katalog'],
     ['Seragam', '/seragam'],
-    ['Aksesori', '/katalog?kategori=aksesori'],
+    ['Aksesori', '/aksesori'],
     ['Tentang', '/tentang'],
-    ['Suvenir', '/suvenir'],
     ['Workshop', '/workshop'],
     ['Portofolio', '/portofolio'],
     ['Inspirasi', '/blog'],
@@ -696,9 +687,9 @@ export function Home(props: PageProps) {
           <div>
             {brand}
             <p>
-              Pusat Batik Banyumasan dan
+              Seragam dan aksesori batik
               <br />
-              Oleh-oleh Khas Purwokerto
+              untuk Nusantara
             </p>
             <a href={wa}>
               WhatsApp <ArrowUpRight size={16} />

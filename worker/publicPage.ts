@@ -1,4 +1,11 @@
-import { empty, resolvePage, type Store, type Product, type Article } from '../src/model.ts'
+import {
+  empty,
+  inquiryKind,
+  resolvePage,
+  type Store,
+  type Product,
+  type Article,
+} from '../src/model.ts'
 
 // Only the explicitly configured HTTPS origin can be indexed.
 // Staging and admin pages always stay out of the index.
@@ -32,6 +39,8 @@ const preview = (a: Article): Article => ({
 })
 export function pageData(data: Store, path: string, query: string): Store {
   const page = { ...empty, settings: data.settings }
+  const portfolio = () =>
+    data.portfolio.map((p) => (p.kind.toLowerCase() === 'suvenir' ? { ...p, kind: 'Aksesori' } : p))
   if (path === '/') {
     const latest = [...data.products]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
@@ -42,7 +51,7 @@ export function pageData(data: Store, path: string, query: string): Store {
       categories: data.categories,
       products: data.products.filter((p) => latest.includes(p) || featured.includes(p)).map(card),
       gallery: data.gallery,
-      portfolio: data.portfolio.slice(0, 3),
+      portfolio: portfolio().slice(0, 3),
       reviews: data.reviews.slice(0, 3),
       articles: data.articles.slice(0, 3).map(preview),
     }
@@ -65,23 +74,21 @@ export function pageData(data: Store, path: string, query: string): Store {
       ...page,
       articles: new URLSearchParams(query).get('q') ? data.articles : data.articles.map(preview),
     }
-  if (path === '/portofolio') return { ...page, portfolio: data.portfolio }
+  if (path === '/portofolio') return { ...page, portfolio: portfolio() }
   if (path === '/faq') return { ...page, faqs: data.faqs }
-  if (['/seragam', '/suvenir', '/workshop'].includes(path)) {
-    const kind = path.slice(1)
+  if (['/seragam', '/aksesori', '/workshop'].includes(path)) {
+    const category = path.slice(1)
+    const kind = inquiryKind(path)
+    const requested = new URLSearchParams(query).get('produk')
+    const products =
+      category === 'workshop' ? [] : data.products.filter((p) => p.category === category)
     return {
       ...page,
       offers: data.offers.filter((o) => o.kind === kind),
-      portfolio: data.portfolio.filter((p) => p.kind.toLowerCase() === kind),
+      portfolio: portfolio().filter((p) => p.kind.toLowerCase() === category),
       faqs: data.faqs,
-      categories: kind === 'seragam' ? data.categories : [],
-      products:
-        kind === 'seragam'
-          ? data.products
-              .filter((p) => p.category === 'seragam')
-              .slice(0, 4)
-              .map(card)
-          : [],
+      categories: products.length ? data.categories : [],
+      products: products.filter((p, i) => i < 4 || p.code === requested).map(card),
     }
   }
   const { product, article } = resolvePage(data, path)
@@ -120,7 +127,9 @@ export function pageQuery(url: URL) {
       ? ['q', 'kategori', 'min', 'max', 'status', 'teknik', 'urut']
       : url.pathname === '/blog'
         ? ['q', 'kategori']
-        : []
+        : url.pathname === '/aksesori'
+          ? ['produk']
+          : []
   const allowed = new URLSearchParams()
   for (const key of keys) {
     const value = url.searchParams.get(key)
@@ -129,13 +138,13 @@ export function pageQuery(url: URL) {
   return allowed.toString()
 }
 export const descriptions: Record<string, string> = {
-  '/': 'Temukan seragam dan aksesori batik Banyumasan di Hans Batik, Sokaraja. Lihat koleksi atau konsultasikan kebutuhan instansi melalui WhatsApp.',
+  '/': 'Jelajahi seragam dan aksesori batik untuk Nusantara. Pilih koleksi untuk Anda, hadiah, atau kebutuhan tim bersama Hans Batik.',
   '/katalog':
     'Cari seragam dan aksesori batik menurut motif, teknik, harga, dan ketersediaan. Pilih koleksi Hans Batik Banyumas untuk kebutuhan Anda.',
   '/seragam':
     'Diskusikan motif, ukuran, jumlah, dan jadwal seragam batik untuk sekolah, kantor, komunitas atau instansi. Ajukan penawaran ke Hans Batik.',
-  '/suvenir':
-    'Rencanakan suvenir batik dan seminar kit untuk acara Anda. Diskusikan pilihan isi, kemasan, jumlah, dan kebutuhan logo dengan Hans Batik.',
+  '/aksesori':
+    'Pilih tas, dompet, pouch, dan hampers batik untuk sehari-hari atau hadiah. Minta foto, harga, dan penawaran dari Hans Batik.',
   '/workshop':
     'Ajukan tanggal workshop membatik atau outing class di Sokaraja, Banyumas. Isi jumlah peserta dan tunggu konfirmasi jadwal dari admin.',
   '/kontak':
@@ -149,7 +158,7 @@ export const descriptions: Record<string, string> = {
   '/faq':
     'Temukan jawaban atas pertanyaan tentang pemesanan batik, pilihan produk dan kunjungan ke Hans Batik.',
   '/panduan':
-    'Pelajari langkah pemesanan koleksi, seragam, suvenir dan reservasi kegiatan bersama Hans Batik Banyumas.',
+    'Pelajari cara memesan seragam dan aksesori batik serta mengajukan reservasi kegiatan bersama Hans Batik.',
   '/privasi':
     'Pelajari penggunaan data kontak dan permintaan yang Anda kirimkan ke Hans Batik melalui website.',
   '/ketentuan':

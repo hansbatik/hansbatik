@@ -1,13 +1,23 @@
 import { useRef, useState, useEffect } from 'react'
 import { CheckCircle2, ArrowUpRight } from 'lucide-react'
-import { contact, type PageProps } from './model'
+import { contact, inquiryKind, type PageProps } from './model'
 import { Facts, Picture } from './Catalog'
-export function Inquiry({ path, data, today, offline }: PageProps) {
-  const kind = path.slice(1),
+export function Inquiry({ path, data, today, offline, query }: PageProps) {
+  const kind = inquiryKind(path),
     work = kind === 'workshop',
     uniform = kind === 'seragam',
     message = kind === 'kontak'
   const choices = data.offers.filter((o) => o.kind === kind)
+  const requested = new URLSearchParams(query).get('produk')
+  const item =
+    path === '/aksesori' && requested
+      ? data.products.find((p) => p.code === requested && p.category === 'aksesori')
+      : undefined
+  const subject = item
+    ? item.name + ' (' + item.code + ')'
+    : path === '/aksesori'
+      ? 'aksesori batik'
+      : kind
   const [choice, pick] = useState(''),
     [busy, setBusy] = useState(false),
     [error, warn] = useState(''),
@@ -95,7 +105,7 @@ export function Inquiry({ path, data, today, offline }: PageProps) {
                   ? 'bertanya tentang Hans Batik'
                   : work
                     ? 'menanyakan workshop dan outing class'
-                    : 'meminta penawaran ' + kind) +
+                    : 'meminta penawaran ' + subject) +
                 (choice ? ' untuk ' + choices.find((c) => c.id === choice)?.name : '') +
                 '.',
             )}
@@ -151,7 +161,7 @@ export function Inquiry({ path, data, today, offline }: PageProps) {
                       Kota
                       <input name="city" autoComplete="address-level2" maxLength={90} />
                     </label>
-                    {!uniform && (
+                    {!uniform && (work || choices.length > 0) && (
                       <label>
                         {work ? 'Kegiatan' : 'Paket'}
                         <select name="choice" value={choice} onChange={(e) => pick(e.target.value)}>
@@ -204,6 +214,7 @@ export function Inquiry({ path, data, today, offline }: PageProps) {
                   <textarea
                     rows={4}
                     name="notes"
+                    defaultValue={item ? 'Saya ingin meminta penawaran untuk ' + subject + '.' : ''}
                     maxLength={800}
                     required={message}
                     minLength={message ? 3 : undefined}

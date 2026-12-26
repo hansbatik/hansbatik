@@ -14,7 +14,7 @@ import {
   photo,
   contact,
   price,
-  uniformArt,
+  productTile,
   matchProducts,
   money,
   type Product,
@@ -131,13 +131,13 @@ export function CategoryArt({ category }: { category: string }) {
 const knownCategory = (p: Product) => ['seragam', 'aksesori'].includes(p.category)
 
 function ProductArt({ product, detail = false }: { product: Product; detail?: boolean }) {
-  const tile = uniformArt(product)
+  const tile = productTile(product)
   if (!tile) return <CategoryArt category={product.category} />
   return (
     <>
-      <span className={'category-art uniform-art ' + tile}>
+      <span className={'category-art product-art ' + tile}>
         <img
-          src="/ilustrasi/seragam.webp"
+          src={'/ilustrasi/' + product.category + '.webp'}
           alt={'Ilustrasi ' + product.name}
           width={1254}
           height={1254}
@@ -147,7 +147,9 @@ function ProductArt({ product, detail = false }: { product: Product; detail?: bo
       </span>
       {detail && (
         <p className="art-note">
-          Warna dan motif pada ilustrasi bisa berbeda. Minta foto produk asli sebelum memesan.
+          {product.code === 'HB-AKS-04'
+            ? 'Isi dan kemasan hampers pada ilustrasi hanya contoh. Konfirmasikan isi paket sebelum memesan.'
+            : 'Warna dan motif pada ilustrasi bisa berbeda. Minta foto produk asli sebelum memesan.'}
         </p>
       )}
     </>
@@ -185,7 +187,7 @@ export function Grid({
                 )}
               </div>
               <small>
-                {categoryName === p.name || uniformArt(p) ? p.code : categoryName}{' '}
+                {categoryName === p.name || productTile(p) ? p.code : categoryName}{' '}
                 {p.availability && ' · ' + p.availability}
               </small>
               <h3>{p.name}</h3>
@@ -464,8 +466,15 @@ export function ProductPage(props: PageProps & { product: Product }) {
             >
               {images.length ? 'Tanya via WhatsApp' : 'Minta foto & harga via WhatsApp'}
             </a>
-            {p.category === 'seragam' && (
-              <a href="/seragam#formulir" className="btn outline">
+            {knownCategory(p) && (
+              <a
+                href={
+                  p.category === 'aksesori'
+                    ? '/aksesori?produk=' + encodeURIComponent(p.code) + '#formulir'
+                    : '/seragam#formulir'
+                }
+                className="btn outline"
+              >
                 Minta penawaran
               </a>
             )}

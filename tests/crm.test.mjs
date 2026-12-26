@@ -109,7 +109,7 @@ test('all templates render empty fields and only published offers expose prices 
   assert.equal(options[1].image, 'x')
   assert.equal(
     renderMessage('{produk} {harga} {link_katalog}', lead, options[1], 'https://example.invalid', ''),
-    'Tas Rp10.000 https://example.invalid/suvenir',
+    'Tas Rp10.000 https://example.invalid/aksesori',
   )
 })
 test('CRM Worker rejects anonymous, cross-origin and non-admin requests, handles conflicts', async (t) => {

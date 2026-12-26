@@ -14,6 +14,11 @@ const item = {
 }
 const hidden = { ...item, slug: 'tas', category: 'aksesori', price_mode: 'contact', price: null }
 const find = (q) => matchProducts([item, hidden], new URLSearchParams(q))
+test('tas does not match identitas or komunitas', () => {
+  const uniform = { ...item, description: 'Seragam untuk identitas komunitas' }
+  const bag = { ...hidden, name: 'Tas Batik' }
+  assert.deepEqual(matchProducts([uniform, bag], new URLSearchParams('q=TAS')), [bag])
+})
 test('catalog combines category, type, availability, keyword and price', () => {
   assert.deepEqual(find('kategori=seragam&status=Tersedia&teknik=Cap&q=DAUN+tes&min=100&max=100'), [
     item,
