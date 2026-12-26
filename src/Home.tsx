@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import {
   pages,
+  historyEntries,
   resolvePage,
   photo,
   contact,
@@ -418,6 +419,91 @@ const notes: Record<string, string[][]> = {
     ],
   ],
 }
+function About({ data }: { data: Store }) {
+  const cover = data.gallery?.[0]?.pic
+  const history = historyEntries(data.settings.history)
+  return (
+    <div className="about">
+      <section className="about-intro">
+        <div className="about-heading">
+          <div className="tag">Dari Sokaraja untuk Nusantara</div>
+          <h1>{pages['/tentang']}</h1>
+        </div>
+        <div className="about-image">
+          {cover && photo(cover) ? (
+            <Picture pic={cover} alt="Galeri Hans Batik" priority />
+          ) : (
+            <>
+              <img
+                src="/ilustrasi/tentang.webp"
+                width={1200}
+                height={800}
+                alt="Ilustrasi pembatik menggambar motif daun talas dengan canting di atas kain"
+                fetchPriority="high"
+              />
+              <span className="art-caption">Ilustrasi</span>
+            </>
+          )}
+        </div>
+        <div className="about-copy">
+          <p>
+            {data.settings.about ||
+              'Hans Batik adalah pusat batik Banyumasan dan oleh-oleh khas Purwokerto di Sokaraja. Temukan seragam, aksesori, dan kegiatan membatik bersama kami.'}
+          </p>
+          <div className="actions">
+            <a className="btn" href="/katalog">
+              Lihat katalog <ArrowUpRight size={17} />
+            </a>
+            <a className="more" href="#lokasi">
+              <MapPin size={17} />
+              Kunjungi kami
+            </a>
+          </div>
+        </div>
+      </section>
+      {history.length > 0 && (
+        <section className="journey">
+          <h2>Perjalanan kami</h2>
+          <ol>
+            {history.map(({ year, heading, body }, i) => (
+              <li key={i}>
+                {year && <span className="year">{year}</span>}
+                {heading && <h3>{heading}</h3>}
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <section className="motif-story">
+        <div>
+          <div className="tag">Batik Banyumasan</div>
+          <h2>Daun talas dalam motif Lumbon</h2>
+        </div>
+        <div>
+          <p>
+            Perhatikan lekuk daun talas dan garis-garis yang menyebar dari pangkalnya. Bentuk daun
+            inilah yang mengilhami motif Lumbon. Salah satu tafsir motif ini adalah keteguhan hati
+            dalam memegang prinsip.
+          </p>
+          <a
+            className="more"
+            href="https://prosiding.unimus.ac.id/index.php/semnas/article/download/864/873#page=4"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Kajian motif Lumbon · UNIMUS (PDF) <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </section>
+      <section className="about-links">
+        <h2>Jelajahi Hans Batik</h2>
+        <Services />
+      </section>
+      <Location data={data} />
+    </div>
+  )
+}
 function Content(props: PageProps) {
   const { data, origin, path, query } = props,
     s = data.settings,
@@ -446,20 +532,7 @@ function Content(props: PageProps) {
     )
   if (path === '/portofolio') return <Portfolio data={data} />
   if (path === '/faq') return <FAQ data={data} />
-  if (path === '/tentang')
-    return (
-      <>
-        <div className="prose">
-          <h2>Dari Sokaraja, Banyumas</h2>
-          <p>
-            {s.about ||
-              'Hans Batik adalah pusat batik Banyumasan dan oleh-oleh khas Purwokerto di Sokaraja. Kami membantu pembeli memilih aksesori batik dan mendiskusikan seragam untuk tim, sekolah, dan instansi.'}
-          </p>
-          {s.history && <p>{s.history}</p>}
-        </div>
-        <Location data={data} />
-      </>
-    )
+  if (path === '/tentang') return <About data={data} />
   const service = services.find((x) => x.slug === path)
   if (service && path === '/workshop')
     return (
@@ -700,7 +773,7 @@ export function Home(props: PageProps) {
               )}{' '}
               / {title}
             </nav>
-            <h1>{title}</h1>
+            {path !== '/tentang' && <h1>{title}</h1>}
             <Content {...props} />
           </div>
         )}

@@ -105,6 +105,18 @@ export const empty: Store = {
   portfolio: [],
   faqs: [],
 }
+export const aboutPhotoTitle = 'Tentang Hans Batik'
+// A year and heading on the first line are optional. Plain CMS text still works.
+export function historyEntries(history?: string) {
+  return (history || '')
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .filter(Boolean)
+    .map((paragraph) => {
+      const match = paragraph.match(/^(\d{4})\s+[—–-]\s+([^\r\n]+)\r?\n([\s\S]+)$/)
+      return match ? { year: match[1], heading: match[2], body: match[3] } : { body: paragraph }
+    })
+}
 export const pages: Record<string, string> = {
   '/': 'Batik untuk Nusantara',
   '/katalog': 'Katalog Batik',

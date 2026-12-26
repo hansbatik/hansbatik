@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { ArrowLeft, Plus, Check, Save, Trash2, Eye } from 'lucide-react'
 import { Story } from '../Story'
-import { photo } from '../model'
+import { photo, aboutPhotoTitle } from '../model'
 import {
   names,
   fields,
@@ -325,6 +325,18 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           />
         )}
         {image && value && <Thumbnail row={data.media.find((m) => m.id === value)} />}
+        {type === 'gallery' && key === 'title' && (
+          <small>
+            Gunakan judul “{aboutPhotoTitle}” untuk mengganti ilustrasi halaman Tentang setelah foto
+            dipublikasikan.
+          </small>
+        )}
+        {key === 'history' && (
+          <small>
+            Tulis tahun dan judul pada baris pertama, misalnya “2010 — Awal perjalanan”. Tulis
+            ceritanya di baris berikutnya. Pisahkan tiap peristiwa dengan satu baris kosong.
+          </small>
+        )}
       </label>
     )
   }

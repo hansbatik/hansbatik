@@ -22,7 +22,10 @@ function meta(props: PageProps) {
     descriptions[path] ||
     title + ' · Seragam dan aksesori batik di Hans Batik Banyumas, Sokaraja.'
   ).slice(0, 160)
-  const pic = photo(product?.images[0] || article?.pic || data.settings.hero) || origin + '/logo.webp'
+  const pic =
+    path === '/tentang'
+      ? photo(data.gallery?.[0]?.pic) || origin + '/ilustrasi/tentang.webp'
+      : photo(product?.images[0] || article?.pic || data.settings.hero) || origin + '/logo.webp'
   const crumbs = ['/', ...(group ? [group] : []), path]
   const schema: unknown[] = []
   if (path === '/')
@@ -65,7 +68,9 @@ function meta(props: PageProps) {
         : {}),
     })
   const full = encode(
-    article?.seoTitle || (path === '/' && data.settings.seoTitle) || title + ' · Hans Batik',
+    article?.seoTitle ||
+      (path === '/' && data.settings.seoTitle) ||
+      (path === '/tentang' ? title : title + ' · Hans Batik'),
   )
   return (
     '<title>' +

@@ -1,4 +1,5 @@
 import {
+  aboutPhotoTitle,
   empty,
   inquiryKind,
   resolvePage,
@@ -55,6 +56,12 @@ export function pageData(data: Store, path: string, query: string): Store {
       reviews: data.reviews.slice(0, 3),
       articles: data.articles.slice(0, 3).map(preview),
     }
+  }
+  if (path === '/tentang') {
+    const cover = data.gallery?.find(
+      (g) => g.pic?.path && g.title.trim().toLowerCase() === aboutPhotoTitle.toLowerCase(),
+    )
+    return { ...page, gallery: cover ? [cover] : [] }
   }
   if (path === '/katalog') {
     const search = !!new URLSearchParams(query).get('q')?.trim()
@@ -150,7 +157,7 @@ export const descriptions: Record<string, string> = {
   '/kontak':
     'Lihat lokasi Hans Batik di Sokaraja, jam operasional, petunjuk arah, dan cara menghubungi toko melalui WhatsApp atau formulir.',
   '/tentang':
-    'Kenali Hans Batik di Sokaraja, Banyumas, dan layanan untuk pembeli retail, sekolah, komunitas serta instansi.',
+    'Kenali perjalanan Hans Batik sejak 2010 di Purwokerto, cerita motif Lumbon, serta koleksi dan kegiatan membatik di Sokaraja, Banyumas.',
   '/portofolio':
     'Jelajahi dokumentasi karya Hans Batik menurut jenis kegiatan dan tanyakan contoh yang sesuai dengan kebutuhan acara atau instansi.',
   '/blog':

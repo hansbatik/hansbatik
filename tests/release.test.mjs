@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   empty,
+  historyEntries,
   matchProducts,
   productTile,
   price,
@@ -179,4 +180,24 @@ test('workshops have a contact price until a numeric fee is published', () => {
   for (const harga of [undefined, null, ''])
     assert.equal(workshopPrice({ details: { harga } }), 'Hubungi kami')
   assert.equal(workshopPrice({ details: { harga: 42500 } }), 'Rp42.500')
+})
+
+test('about timeline supports years, line breaks and unstructured copy from the editor', () => {
+  assert.deepEqual(historyEntries(), [])
+  assert.deepEqual(
+    historyEntries('2010 — Awal\r\nGaleri batik\r\n\r\n2016 - Berikutnya\nPusat oleh-oleh'),
+    [
+      { year: '2010', heading: 'Awal', body: 'Galeri batik' },
+      { year: '2016', heading: 'Berikutnya', body: 'Pusat oleh-oleh' },
+    ],
+  )
+  assert.deepEqual(historyEntries('Cerita kami.'), [{ body: 'Cerita kami.' }])
+})
+test('about cover only uses an explicitly titled public gallery entry', () => {
+  const other = { title: 'Lainnya', pic: { path: 'other.webp' } }
+  const cover = { title: ' Tentang Hans Batik ', pic: { path: 'about.webp' } }
+  assert.deepEqual(pageData({ ...empty, gallery: [other] }, '/tentang', '').gallery, [])
+  assert.deepEqual(pageData({ ...empty, gallery: [other, cover, cover] }, '/tentang', '').gallery, [
+    cover,
+  ])
 })
