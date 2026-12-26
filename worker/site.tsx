@@ -153,7 +153,11 @@ export default {
     }
     if (path === '/api/permintaan') return submit(request, env)
     if (/^\/(admin|api)(\/|$)/.test(path)) return api.fetch(request, env)
-    if (/^\/(assets\/|logo\.webp$|motif\.svg$|worker-version\.json$|favicon\.ico$)/.test(path))
+    if (
+      /^\/(assets\/|ilustrasi\/|logo\.webp$|motif\.svg$|worker-version\.json$|favicon\.ico$)/.test(
+        path,
+      )
+    )
       return env.ASSETS.fetch(request)
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
     if ((path.length > 1 && path.endsWith('/')) || path === '/index.html') {

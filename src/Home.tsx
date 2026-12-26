@@ -14,7 +14,7 @@ import {
   Search,
 } from 'lucide-react'
 import { pages, resolvePage, photo, contact, type PageProps, type Store, type Article } from './model'
-import { SearchBox, Picture, Share, Grid, ProductPage, Catalog } from './Catalog'
+import { SearchBox, Picture, Share, Grid, ProductPage, Catalog, CategoryArt } from './Catalog'
 import { Inquiry } from './Inquiry'
 const services = [
   {
@@ -143,7 +143,7 @@ function Portfolio({ data, kind = '' }: { data: Store; kind?: string }) {
 }
 function Articles({ items }: { items: Article[] }) {
   return (
-    <div className="grid">
+    <div className="grid articles">
       {items.map((a) => (
         <a className="article" key={a.slug} href={'/blog/' + a.slug}>
           {a.pic && <Picture pic={a.pic} alt={a.title} />}
@@ -194,22 +194,36 @@ function Front(props: PageProps) {
   const parts: Record<string, React.ReactNode> = {
     kategori: (
       <div className="categories">
-        {data.categories.map((c) => (
-          <a key={c.slug} href={'/katalog?kategori=' + encodeURIComponent(c.slug)}>
-            {c.slug === 'seragam' ? <Shirt /> : <ShoppingBag />}
-            <div>
-              <h3>{c.name}</h3>
-              <span>
-                {c.slug === 'seragam'
-                  ? 'Pilihan untuk tim dan instansi'
-                  : c.slug === 'aksesori'
-                    ? 'Untuk dipakai atau dihadiahkan'
-                    : 'Jelajahi koleksi'}
-              </span>
-            </div>
-            <ArrowUpRight />
-          </a>
-        ))}
+        {data.categories.map((c) => {
+          const pic = data.products.find((p) => p.category === c.slug && p.images.length > 0)
+            ?.images[0]
+          return (
+            <a key={c.slug} href={'/katalog?kategori=' + encodeURIComponent(c.slug)}>
+              {pic ? (
+                <span className="category-art category-photo">
+                  <Picture pic={pic} alt="" />
+                </span>
+              ) : ['seragam', 'aksesori'].includes(c.slug) ? (
+                <CategoryArt category={c.slug} />
+              ) : (
+                <ShoppingBag />
+              )}
+              <div>
+                <h3>{c.name}</h3>
+                <span>
+                  {c.slug === 'seragam'
+                    ? 'Pilihan untuk tim dan instansi'
+                    : c.slug === 'aksesori'
+                      ? 'Untuk dipakai atau dihadiahkan'
+                      : 'Jelajahi koleksi'}
+                </span>
+                <strong className="more">
+                  Lihat katalog <ArrowUpRight size={16} />
+                </strong>
+              </div>
+            </a>
+          )
+        })}
       </div>
     ),
     unggulan: featured.length > 0 && (
@@ -218,7 +232,7 @@ function Front(props: PageProps) {
         <Grid {...props} items={featured} />
       </>
     ),
-    terbaru: data.products.length > 0 && (
+    terbaru: data.products.some((p) => p.images.length) && (
       <>
         <h2>Koleksi terbaru</h2>
         <Grid
@@ -302,9 +316,22 @@ function Front(props: PageProps) {
       : Object.keys(parts)
   return (
     <>
-      <section className="hero">
+      <section className={photo(s.hero) ? 'hero' : 'hero illustrated'}>
         <div className="visual">
-          <img src={photo(s.hero) || '/motif.svg'} alt={s.hero?.alt || ''} fetchPriority="high" />
+          {photo(s.hero) ? (
+            <img src={photo(s.hero)} alt={s.hero?.alt || ''} fetchPriority="high" />
+          ) : (
+            <>
+              <img
+                src="/ilustrasi/banyumas.webp"
+                srcSet="/ilustrasi/banyumas-sm.webp 850w, /ilustrasi/banyumas.webp 1536w"
+                sizes="(max-width: 839px) 125vw, 86vw"
+                alt="Ilustrasi pasangan mengenakan seragam dan membawa tas batik bernuansa biru dan emas"
+                fetchPriority="high"
+              />
+              <span className="art-caption">Ilustrasi</span>
+            </>
+          )}
         </div>
         <div className="wrap">
           <div className="copy">
@@ -316,8 +343,7 @@ function Front(props: PageProps) {
                 <>
                   Banyumas
                   <br />
-                  dalam Setiap
-                  <br />
+                  dalam Setiap <br />
                   Motif
                 </>
               )}
@@ -446,6 +472,21 @@ function Content(props: PageProps) {
             ))}
           </ol>
         </div>
+        {path === '/seragam' && (
+          <div className="actions uniform-actions">
+            <a href="#formulir" className="btn">
+              Minta penawaran <ArrowUpRight size={17} />
+            </a>
+            <a
+              className="more"
+              href={contact(data).chat(
+                'saya ingin berkonsultasi tentang seragam batik untuk tim. Boleh minta foto motif dan informasi pemesanan?',
+              )}
+            >
+              Konsultasi WhatsApp <MessageCircle size={17} />
+            </a>
+          </div>
+        )}
         {path === '/seragam' && (
           <Grid
             {...props}

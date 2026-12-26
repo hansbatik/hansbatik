@@ -19,7 +19,7 @@ export function robots(origin: string, live: boolean) {
 }
 const card = (p: Product): Product => ({
   ...p,
-  description: undefined,
+  description: p.images.length ? undefined : p.description?.split('\n')[0].slice(0, 180),
   images: p.images.slice(0, 1),
   variants: [],
   details: {},
@@ -54,6 +54,7 @@ export function pageData(data: Store, path: string, query: string): Store {
       categories: data.categories,
       products: data.products.map((p) => ({
         ...card(p),
+        ...(search ? { description: p.description } : {}),
         details: { teknik: p.details.teknik, motif: p.details.motif },
         variants: search ? p.variants.map((v) => ({ sku: v.sku, price: null, options: {} })) : [],
       })),
@@ -88,6 +89,10 @@ export function pageData(data: Store, path: string, query: string): Store {
     return {
       ...page,
       categories: data.categories,
+      articles: data.articles
+        .filter((a) => a.product === product.slug)
+        .slice(0, 3)
+        .map(preview),
       products: [
         product,
         ...data.products

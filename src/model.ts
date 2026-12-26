@@ -154,6 +154,7 @@ export function matchProducts(products: Product[], params: URLSearchParams) {
           [
             p.name,
             p.code,
+            p.description,
             p.category,
             p.details.motif,
             p.details.teknik,

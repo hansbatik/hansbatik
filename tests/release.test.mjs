@@ -65,3 +65,42 @@ test('home and detail page payloads keep only required records, catalog still ma
   assert.equal(pageData(data, '/blog', 'q=ekor').articles[0].body, articles[0].body)
   assert.equal(pageData(data, '/blog/story-3', '').articles[0].body, articles[3].body)
 })
+
+test('product pages surface only their own guides and catalog cards limit copy', () => {
+  const p = {
+    slug: 'batik',
+    images: [],
+    details: {},
+    description: 'Info utama\nHarga dibahas terpisah.',
+  }
+  const data = {
+    ...empty,
+    products: [p],
+    articles: [
+      { slug: 'pilih', product: 'batik', body: 'Tips' },
+      { slug: 'lain', product: 'lain', body: 'Lain' },
+    ],
+  }
+  const page = pageData(data, '/produk/batik', '')
+  assert.deepEqual(
+    page.articles.map((a) => a.slug),
+    ['pilih'],
+  )
+  assert.equal(page.products[0].description, p.description)
+  assert.equal(pageData(data, '/katalog', '').products[0].description, 'Info utama')
+})
+
+test('search can find a use case without passing the entire description to a normal grid', () => {
+  const product = {
+    name: 'Seragam Batik',
+    slug: 'seragam',
+    category: 'seragam',
+    description: 'Untuk tim.\\nUntuk kantor dan sekolah.',
+    details: {},
+    variants: [],
+    images: [],
+  }
+  const query = 'q=seragam+sekolah'
+  const data = pageData({ ...empty, products: [product] }, '/katalog', query)
+  assert.equal(matchProducts(data.products, new URLSearchParams(query)).length, 1)
+})

@@ -116,6 +116,19 @@ export function Facts({ items }: { items: Record<string, string | number | boole
     </dl>
   )
 }
+export function CategoryArt({ category }: { category: string }) {
+  return (
+    <span
+      className={'category-art ' + (category === 'seragam' ? 'shirt-art' : 'bag-art')}
+      aria-hidden="true"
+    >
+      <img src="/ilustrasi/koleksi.webp" alt="" width={960} height={480} loading="lazy" />
+      <span className="art-caption">Ilustrasi</span>
+    </span>
+  )
+}
+const knownCategory = (p: Product) => ['seragam', 'aksesori'].includes(p.category)
+
 export function Grid({
   items,
   data,
@@ -128,22 +141,32 @@ export function Grid({
   today: string
 }) {
   return (
-    <div className="grid products">
+    <div className={'grid products' + (items.length <= 2 ? ' compact-list' : '')}>
       {items.map((p) => {
         const link = '/produk/' + p.slug
+        const categoryName = data.categories.find((c) => c.slug === p.category)?.name
         const recent = Date.parse(today) - Date.parse(p.created_at) < 30 * 86400000
         return (
           <article key={p.slug} className="product">
             <a href={link}>
               <div className="tile">
-                <Picture pic={p.images[0]} alt="" />
-                {(p.featured || recent) && <b>{p.featured ? 'Unggulan' : 'Terbaru'}</b>}
+                {!p.images.length && knownCategory(p) ? (
+                  <CategoryArt category={p.category} />
+                ) : (
+                  <Picture pic={p.images[0]} alt="" />
+                )}
+                {(p.featured || (recent && p.images.length > 0)) && (
+                  <b>{p.featured ? 'Unggulan' : 'Terbaru'}</b>
+                )}
               </div>
               <small>
-                {data.categories.find((c) => c.slug === p.category)?.name}{' '}
+                {categoryName === p.name ? p.code : categoryName}{' '}
                 {p.availability && ' · ' + p.availability}
               </small>
               <h3>{p.name}</h3>
+              {!p.images.length && p.description && (
+                <p className="product-lead">{p.description.split('\n')[0]}</p>
+              )}
               <strong>{price(p)}</strong>
               <span className="more">
                 Lihat detail <ArrowUpRight size={16} />
@@ -176,6 +199,22 @@ export function Catalog(props: PageProps) {
   ]
   return (
     <>
+      <nav className="catalog-switch" aria-label="Kategori produk">
+        {[{ slug: '', name: 'Semua' }, ...data.categories].map((c) => {
+          const target = new URLSearchParams(params)
+          if (c.slug) target.set('kategori', c.slug)
+          else target.delete('kategori')
+          return (
+            <a
+              key={c.slug}
+              aria-current={val('kategori') === c.slug ? 'page' : undefined}
+              href={'/katalog' + (target.size ? '?' + target.toString() : '')}
+            >
+              {c.name}
+            </a>
+          )
+        })}
+      </nav>
       <form className="filters" action="/katalog">
         <div className="search">
           <input
@@ -300,7 +339,7 @@ export function ProductPage(props: PageProps & { product: Product }) {
     .slice(0, 4)
   return (
     <>
-      <div className="split">
+      <div className="split product-page">
         <div>
           {images.length ? (
             <>
@@ -351,7 +390,10 @@ export function ProductPage(props: PageProps & { product: Product }) {
               </dialog>
             </>
           ) : (
-            <p>Hubungi kami untuk melihat foto produk ini.</p>
+            <>
+              {knownCategory(p) && <CategoryArt category={p.category} />}
+              {!knownCategory(p) && <p>Hubungi kami untuk melihat foto produk ini.</p>}
+            </>
           )}
         </div>
         <div>
@@ -359,7 +401,7 @@ export function ProductPage(props: PageProps & { product: Product }) {
             {p.code} {p.availability && ' · ' + p.availability}
           </small>
           <h2>{price(p, variant?.price)}</h2>
-          <p>{p.description}</p>
+          {images.length > 0 && <p>{p.description}</p>}
           {variant && (
             <label>
               Pilih varian
@@ -381,7 +423,9 @@ export function ProductPage(props: PageProps & { product: Product }) {
             <a
               className="btn gold"
               href={contact(data).chat(
-                'saya ingin bertanya tentang ' +
+                (images.length
+                  ? 'saya ingin bertanya tentang '
+                  : 'boleh minta foto pilihan dan informasi harga untuk ') +
                   p.name +
                   ' (' +
                   p.code +
@@ -392,12 +436,29 @@ export function ProductPage(props: PageProps & { product: Product }) {
                   path,
               )}
             >
-              Tanya via WhatsApp
+              {images.length ? 'Tanya via WhatsApp' : 'Minta foto & harga via WhatsApp'}
             </a>
+            {p.category === 'seragam' && (
+              <a href="/seragam#formulir" className="btn outline">
+                Minta penawaran
+              </a>
+            )}
             <Share url={origin + path} title={p.name} />
           </div>
+          {!images.length && <p className="offer-info">{p.description}</p>}
         </div>
       </div>
+      {data.articles.length > 0 && (
+        <section className="product-guide">
+          <div className="tag">Panduan pilihan</div>
+          {data.articles.map((a) => (
+            <a className="more" key={a.slug} href={'/blog/' + a.slug}>
+              {a.title}
+              <ArrowUpRight size={18} />
+            </a>
+          ))}
+        </section>
+      )}
       {related.length > 0 && (
         <section>
           <h2>Koleksi terkait</h2>

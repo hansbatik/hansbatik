@@ -8,7 +8,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/*", "!/assets/*", "!/logo.webp", "!/motif.svg", "!/worker-version.json"]
+    "run_worker_first": ["/*", "!/assets/*", "!/ilustrasi/*", "!/logo.webp", "!/motif.svg", "!/worker-version.json"]
   },
   "keep_vars": true,
   "observability": {
