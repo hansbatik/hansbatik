@@ -278,6 +278,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
       'answer',
       'about',
       'history',
+      'institutions',
       'uniform',
       'workshop',
       'souvenir',
@@ -329,6 +330,12 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           <small>
             Gunakan judul “{aboutPhotoTitle}” untuk mengganti ilustrasi halaman Tentang setelah foto
             dipublikasikan.
+          </small>
+        )}
+        {key === 'institutions' && (
+          <small>
+            Hanya cantumkan nama yang sudah diizinkan untuk tayang. Tulis bidang di baris pertama,
+            lalu satu nama per baris. Pisahkan bidang dengan baris kosong.
           </small>
         )}
         {key === 'history' && (

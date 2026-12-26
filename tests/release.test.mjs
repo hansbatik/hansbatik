@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   empty,
   historyEntries,
+  institutionGroups,
   matchProducts,
   productTile,
   price,
@@ -200,4 +201,24 @@ test('about cover only uses an explicitly titled public gallery entry', () => {
   assert.deepEqual(pageData({ ...empty, gallery: [other, cover, cover] }, '/tentang', '').gallery, [
     cover,
   ])
+})
+
+test('portfolio separates approved names from photos and limits previews to their page', () => {
+  const institutions = 'Sekolah\r\nNama 1\r\nNama 2\r\n \r\nOrganisasi\r\nNama 3'
+  const data = {
+    ...empty,
+    settings: { institutions },
+    portfolio: ['Seragam', 'Busana', 'Seragam', 'Busana'].map((kind) => ({ kind })),
+  }
+  const all = pageData(data, '/portofolio', '')
+  assert.deepEqual(institutionGroups(all.settings.institutions), [
+    { sector: 'Sekolah', names: ['Nama 1', 'Nama 2'] },
+    { sector: 'Organisasi', names: ['Nama 3'] },
+  ])
+  assert.deepEqual(institutionGroups(''), [])
+  assert.equal(all.portfolio.length, 4)
+  assert.equal(pageData(data, '/', '').portfolio.length, 3)
+  assert.equal(pageData(data, '/seragam', '').portfolio.length, 2)
+  for (const path of ['/', '/seragam', '/tentang'])
+    assert.equal(pageData(data, path, '').settings.institutions, undefined)
 })

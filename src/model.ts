@@ -85,6 +85,7 @@ export type Store = {
       | 'shopee'
       | 'about'
       | 'history'
+      | 'institutions'
       | 'uniform'
       | 'souvenir'
       | 'workshop'
@@ -219,4 +220,18 @@ export function matchProducts(products: Product[], params: URLSearchParams) {
           : (a.price - b.price) * (get('urut') === 'murah' ? 1 : -1),
     )
   return result
+}
+
+export function institutionGroups(text?: string) {
+  return (text || '')
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .map((block) => {
+      const [sector, ...names] = block
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+      return { sector, names }
+    })
+    .filter((group) => group.names.length > 0)
 }

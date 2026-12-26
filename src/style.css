@@ -1603,3 +1603,192 @@ a:hover .category-art {
     transition: none;
   }
 }
+
+.page > .portfolio:has(> h2) {
+  margin-block: 48px;
+}
+.portfolio > p {
+  max-width: 66ch;
+  margin-top: -14px;
+}
+.photo-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0;
+}
+.photo-filters button {
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 6px clamp(9px, 1.6vw, 22px);
+  font-size: 0.91rem;
+  background: white;
+  gap: 6px;
+}
+.photo-filters button:hover,
+.photo-filters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.photo-filters span {
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.photo-filters [aria-pressed='true'] span {
+  color: var(--gold);
+}
+.photo-grid {
+  display: grid;
+  gap: 24px;
+  margin: 20px 0;
+}
+.photo-entry {
+  display: grid;
+  align-content: start;
+  justify-content: stretch;
+  gap: 10px;
+  text-align: left;
+  line-height: 1.4;
+  cursor: zoom-in;
+}
+.photo-entry span {
+  position: relative;
+}
+.photo-entry svg {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #fffcf5ef;
+}
+.photo-entry:hover svg {
+  background: var(--gold);
+}
+.photo-entry:hover {
+  color: var(--red);
+}
+.photo-entry .picture {
+  aspect-ratio: auto;
+  height: auto;
+}
+.photo-view {
+  padding: 6px 12px;
+  overflow: auto;
+  max-height: 94dvh;
+  background: #fffcf5;
+}
+.photo-view div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.photo-view div:first-child {
+  flex-direction: row-reverse;
+}
+.photo-view img {
+  margin: auto;
+  max-height: 70dvh;
+  border-radius: 4px;
+}
+.photo-view button:hover {
+  color: var(--red);
+}
+body:has(.photo-view[open]) {
+  overflow: hidden;
+}
+.institutions {
+  border-top: 1px solid var(--line);
+  margin: 52px 0;
+  padding-top: 44px;
+}
+.institutions h2 {
+  margin-bottom: 12px;
+}
+.institutions > div {
+  display: grid;
+  gap: 24px;
+  margin-top: 30px;
+}
+.institutions h3 {
+  font-size: 1.15rem;
+  color: var(--red);
+  letter-spacing: -0.02em;
+  border-left: 4px solid var(--gold);
+  padding-left: 12px;
+}
+.institutions ul {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+  gap: 9px;
+  font-size: 0.95rem;
+}
+
+@media (min-width: 620px) {
+  .photo-grid,
+  .institutions > div {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .photo-entry .picture {
+    aspect-ratio: 4/3;
+  }
+  .photo-entry.portrait .picture {
+    aspect-ratio: 4/5;
+    object-position: center 70%;
+  }
+}
+@media (min-width: 960px) {
+  .institutions > div {
+    grid-template-columns: 1.2fr 1.1fr 1fr 0.55fr;
+  }
+
+  .photo-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+  .photo-entry {
+    grid-column: span 4;
+  }
+  .photo-entry:nth-child(3n + 1):nth-last-child(2),
+  .photo-entry:nth-child(3n + 2):last-child {
+    grid-column: span 6;
+  }
+  .photo-grid:not(:has(> :not(.portrait))) {
+    max-width: 920px;
+    margin-inline: auto;
+  }
+  /* Pair the two trailing portraits with a stack of wide group photos. */
+  .photo-grid:has(
+    > :nth-child(3n + 1):nth-last-child(4):not(.portrait) + :not(.portrait) + .portrait + .portrait
+  ) {
+    grid-auto-flow: dense;
+    & > :nth-last-child(-n + 4) {
+      grid-column: 1 / span 4;
+      &.portrait {
+        grid-column: span 4;
+        grid-row: span 2;
+      }
+      &.portrait .picture {
+        aspect-ratio: 0.78;
+      }
+    }
+  }
+}
+@media (min-width: 620px) {
+  .photo-entry:nth-child(n + 4):not(.portrait) .picture {
+    aspect-ratio: 16/9;
+  }
+}
+@media (min-width: 620px) and (max-width: 959px) {
+  .photo-entry:nth-child(3):nth-last-child(odd):not(.portrait) {
+    grid-column: 1/-1;
+  }
+  .photo-entry:nth-child(3):nth-last-child(odd):not(.portrait) .picture {
+    aspect-ratio: 16/9;
+  }
+}

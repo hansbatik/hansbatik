@@ -39,7 +39,9 @@ const preview = (a: Article): Article => ({
   seoTitle: undefined,
 })
 export function pageData(data: Store, path: string, query: string): Store {
-  const page = { ...empty, settings: data.settings }
+  const settings = { ...data.settings }
+  if (path !== '/portofolio') delete settings.institutions
+  const page = { ...empty, settings }
   const portfolio = () =>
     data.portfolio.map((p) => (p.kind.toLowerCase() === 'suvenir' ? { ...p, kind: 'Aksesori' } : p))
   if (path === '/') {
@@ -159,7 +161,7 @@ export const descriptions: Record<string, string> = {
   '/tentang':
     'Kenali perjalanan Hans Batik sejak 2010 di Purwokerto, cerita motif Lumbon, serta koleksi dan kegiatan membatik di Sokaraja, Banyumas.',
   '/portofolio':
-    'Jelajahi dokumentasi karya Hans Batik menurut jenis kegiatan dan tanyakan contoh yang sesuai dengan kebutuhan acara atau instansi.',
+    'Lihat foto seragam dan busana Hans Batik, kenali instansi yang pernah kami layani, dan minta penawaran untuk tim Anda.',
   '/blog':
     'Cari inspirasi seputar motif, perawatan batik, kegiatan membatik, dan pemesanan seragam dari Hans Batik Banyumas.',
   '/faq':

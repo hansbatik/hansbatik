@@ -1,3 +1,4 @@
+import { Portfolio } from './Portfolio'
 import { Story } from './Story'
 import { useState, useEffect } from 'react'
 import {
@@ -90,53 +91,6 @@ function Location({ data }: { data: Store }) {
         </a>
       </div>
     </section>
-  )
-}
-function Portfolio({ data, kind = '' }: { data: Store; kind?: string }) {
-  const [current, set] = useState(kind)
-  const list = data.portfolio.filter(
-    (p) => !current || p.kind.toLowerCase() === current.toLowerCase(),
-  )
-  if (!list.length && kind) return null
-  return (
-    <>
-      {!kind && data.portfolio.length > 0 && (
-        <label>
-          Jenis dokumentasi
-          <select value={current} onChange={(e) => set(e.target.value)}>
-            <option value="">Semua</option>
-            {[...new Set(data.portfolio.map((p) => p.kind))].map((k) => (
-              <option key={k}>{k}</option>
-            ))}
-          </select>
-        </label>
-      )}
-      {list.length ? (
-        <div className="grid">
-          {list.map((p, i) => (
-            <article key={i}>
-              <Picture pic={p.pic} alt={p.title} />
-              <small>{p.kind}</small>
-              <h3>{p.title}</h3>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="notice">
-          <h2>Ingin melihat contoh karya?</h2>
-          <p>
-            Belum ada dokumentasi untuk ditampilkan. Ceritakan kebutuhan Anda agar kami bisa
-            menunjukkan contoh yang relevan.
-          </p>
-          <a
-            className="more"
-            href={contact(data).chat('boleh saya melihat contoh karya Hans Batik?')}
-          >
-            Tanya via WhatsApp <ArrowUpRight />
-          </a>
-        </div>
-      )}
-    </>
   )
 }
 function Articles({ items }: { items: Article[] }) {
@@ -278,12 +232,7 @@ function Front(props: PageProps) {
         </a>
       </div>
     ),
-    portofolio: data.portfolio.length > 0 && (
-      <>
-        <h2>Portofolio</h2>
-        <Portfolio data={{ ...data, portfolio: data.portfolio.slice(0, 3) }} />
-      </>
-    ),
+    portofolio: data.portfolio.length > 0 && <Portfolio data={data} preview />,
     testimoni: data.reviews.length > 0 && (
       <>
         <h2>Cerita pelanggan</h2>
@@ -498,6 +447,9 @@ function About({ data }: { data: Store }) {
       </section>
       <section className="about-links">
         <h2>Jelajahi Hans Batik</h2>
+        <a className="more" href="/portofolio">
+          Lihat portofolio Hans Batik <ArrowUpRight size={17} />
+        </a>
         <Services />
       </section>
       <Location data={data} />

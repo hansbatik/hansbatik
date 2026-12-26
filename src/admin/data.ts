@@ -88,6 +88,7 @@ export const names: Record<string, string> = {
   whatsapp: 'WhatsApp (628…)',
   about: 'Profil toko',
   history: 'Sejarah',
+  institutions: 'Instansi dan organisasi di Portofolio',
   uniform: 'Layanan seragam',
   souvenir: 'Layanan aksesori',
   workshop: 'Kegiatan workshop',
@@ -155,7 +156,7 @@ export const groups: Record<string, string[]> = {
   'Tampilan beranda': ['title', 'subtitle', 'announcement', 'hero', 'logo'],
   'Kontak & lokasi': ['whatsapp', 'address', 'hours', 'maps'],
   'Kanal resmi': ['instagram', 'facebook', 'tiktok', 'shopee'],
-  'Profil & layanan': ['about', 'history', 'uniform', 'souvenir', 'workshop'],
+  'Profil & layanan': ['about', 'history', 'institutions', 'uniform', 'souvenir', 'workshop'],
   'Mesin pencari': ['seoTitle', 'seo'],
 }
 export const slugify = (s: string) =>
