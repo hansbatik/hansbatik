@@ -1,6 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { empty, matchProducts } from '../src/model.ts'
+import { empty, matchProducts, uniformArt, price } from '../src/model.ts'
+test('uniform illustrations follow the SKU and yield to product photos', () => {
+  const p = { category: 'seragam', images: [], code: 'HB-SRG-01', price_mode: 'contact', price: null }
+  assert.deepEqual(
+    [1, 2, 3, 4].map((i) => uniformArt({ ...p, code: 'HB-SRG-0' + i })),
+    ['korpri', 'kahuripan', 'lurik', 'parang-lumbon'],
+  )
+  assert.equal(price(p), 'Hubungi kami')
+  assert.equal(uniformArt({ ...p, images: [{ path: 'real.webp' }] }), undefined)
+  assert.equal(uniformArt({ ...p, code: 'HB-SRG' }), undefined)
+  assert.equal(uniformArt({ ...p, category: 'aksesori' }), undefined)
+})
 import { pageData, pageQuery, productionOrigin, robots } from '../worker/publicPage.ts'
 test('staging stays blocked, only one approved custom HTTPS origin may be indexed', () => {
   const live = 'https://batik.example'

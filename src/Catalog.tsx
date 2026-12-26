@@ -14,6 +14,7 @@ import {
   photo,
   contact,
   price,
+  uniformArt,
   matchProducts,
   money,
   type Product,
@@ -129,6 +130,30 @@ export function CategoryArt({ category }: { category: string }) {
 }
 const knownCategory = (p: Product) => ['seragam', 'aksesori'].includes(p.category)
 
+function ProductArt({ product, detail = false }: { product: Product; detail?: boolean }) {
+  const tile = uniformArt(product)
+  if (!tile) return <CategoryArt category={product.category} />
+  return (
+    <>
+      <span className={'category-art uniform-art ' + tile}>
+        <img
+          src="/ilustrasi/seragam.webp"
+          alt={'Ilustrasi ' + product.name}
+          width={1254}
+          height={1254}
+          loading={detail ? 'eager' : 'lazy'}
+        />
+        <span className="art-caption">Ilustrasi</span>
+      </span>
+      {detail && (
+        <p className="art-note">
+          Warna dan motif pada ilustrasi bisa berbeda. Minta foto produk asli sebelum memesan.
+        </p>
+      )}
+    </>
+  )
+}
+
 export function Grid({
   items,
   data,
@@ -151,7 +176,7 @@ export function Grid({
             <a href={link}>
               <div className="tile">
                 {!p.images.length && knownCategory(p) ? (
-                  <CategoryArt category={p.category} />
+                  <ProductArt product={p} />
                 ) : (
                   <Picture pic={p.images[0]} alt="" />
                 )}
@@ -160,7 +185,7 @@ export function Grid({
                 )}
               </div>
               <small>
-                {categoryName === p.name ? p.code : categoryName}{' '}
+                {categoryName === p.name || uniformArt(p) ? p.code : categoryName}{' '}
                 {p.availability && ' · ' + p.availability}
               </small>
               <h3>{p.name}</h3>
@@ -193,7 +218,8 @@ export function Catalog(props: PageProps) {
   const val = (s: string) => params.get(s) || ''
   const [limit, setLimit] = useState(12)
   const items = matchProducts(data.products, params)
-  const filters = ['kategori', 'teknik', 'min', 'max', 'status', 'urut'].some((k) => val(k))
+  // Category already has a visible tab. Keep the products in view on small screens.
+  const filters = ['teknik', 'min', 'max', 'status', 'urut'].some((k) => val(k))
   const unique = (v: unknown[]) => [
     ...new Set(v.filter((x): x is string => typeof x === 'string' && !!x)),
   ]
@@ -391,7 +417,7 @@ export function ProductPage(props: PageProps & { product: Product }) {
             </>
           ) : (
             <>
-              {knownCategory(p) && <CategoryArt category={p.category} />}
+              {knownCategory(p) && <ProductArt product={p} detail />}
               {!knownCategory(p) && <p>Hubungi kami untuk melihat foto produk ini.</p>}
             </>
           )}

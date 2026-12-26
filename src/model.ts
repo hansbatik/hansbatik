@@ -15,6 +15,16 @@ export type Product = {
   images: Photo[]
   variants: { sku: string; price: number | null; options: Display }[]
 }
+// Quadrants of seragam.webp. A published photo always takes priority.
+const uniformTiles = new Map([
+  ['HB-SRG-01', 'korpri'],
+  ['HB-SRG-02', 'kahuripan'],
+  ['HB-SRG-03', 'lurik'],
+  ['HB-SRG-04', 'parang-lumbon'],
+])
+export function uniformArt(p: Product) {
+  return p.category === 'seragam' && !p.images.length ? uniformTiles.get(p.code) : undefined
+}
 export type Article = {
   seoTitle?: string
   seoDescription?: string

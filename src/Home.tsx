@@ -13,7 +13,16 @@ import {
   Clock3,
   Search,
 } from 'lucide-react'
-import { pages, resolvePage, photo, contact, type PageProps, type Store, type Article } from './model'
+import {
+  pages,
+  resolvePage,
+  photo,
+  contact,
+  uniformArt,
+  type PageProps,
+  type Store,
+  type Article,
+} from './model'
 import { SearchBox, Picture, Share, Grid, ProductPage, Catalog, CategoryArt } from './Catalog'
 import { Inquiry } from './Inquiry'
 const services = [
@@ -232,7 +241,7 @@ function Front(props: PageProps) {
         <Grid {...props} items={featured} />
       </>
     ),
-    terbaru: data.products.some((p) => p.images.length) && (
+    terbaru: data.products.some((p) => p.images.length || uniformArt(p)) && (
       <>
         <h2>Koleksi terbaru</h2>
         <Grid

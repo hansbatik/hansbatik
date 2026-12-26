@@ -639,6 +639,7 @@ dt {
 }
 .product h3 {
   font-size: clamp(17px, 2vw, 23px);
+  text-wrap: balance;
 }
 .product .picture {
   aspect-ratio: 4/5;
@@ -987,6 +988,42 @@ dialog .actions {
 .bag-art img {
   left: auto;
   right: 0;
+}
+.uniform-art img {
+  width: 200%;
+  height: 200%;
+  top: 0;
+}
+.uniform-art.kahuripan img,
+.uniform-art.parang-lumbon img {
+  left: -100%;
+}
+.uniform-art.lurik img,
+.uniform-art.parang-lumbon img {
+  top: -100%;
+}
+.art-note {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.products:not(.compact-list) .product {
+  display: flex;
+  flex-direction: column;
+}
+.products:not(.compact-list) .product a:first-child {
+  flex: 1;
+}
+.products:not(.compact-list) .product strong {
+  margin-top: auto;
+}
+@media (max-width: 499px) {
+  .products:not(.compact-list) .product-lead {
+    display: none;
+  }
+  .products:not(.compact-list) .plain {
+    padding-inline: 0;
+  }
 }
 .categories .category-art {
   width: clamp(84px, 27vw, 146px);
