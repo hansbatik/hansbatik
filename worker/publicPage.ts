@@ -172,7 +172,7 @@ export const descriptions: Record<string, string> = {
   '/panduan':
     'Ikuti langkah belanja satuan, minta penawaran seragam atau aksesori, dan ajukan tanggal outing class. Gunakan contoh pesan WhatsApp untuk menghubungi Hans Batik.',
   '/privasi':
-    'Pelajari penggunaan data kontak dan permintaan yang Anda kirimkan ke Hans Batik melalui website.',
+    'Ketahui cara Hans Batik menggunakan data formulir dan riwayat pesanan, serta cara meminta salinan, koreksi, atau penghapusan data Anda.',
   '/ketentuan':
-    'Baca ketentuan pemesanan, penawaran dan konfirmasi reservasi Hans Batik sebelum mengirim permintaan.',
+    'Baca ketentuan pesanan seragam dan aksesori, jadwal workshop, pembayaran, pengiriman, pembatalan, serta cara menyampaikan keluhan kepada Hans Batik.',
 }

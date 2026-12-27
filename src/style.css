@@ -2049,3 +2049,129 @@ footer :focus-visible,
     padding: 20px;
   }
 }
+
+/* Kebijakan dan ketentuan */
+.order-notice {
+  display: block;
+  margin-bottom: 14px;
+}
+.order-notice a {
+  display: inline;
+  text-decoration: underline;
+  color: var(--ink);
+}
+.policy {
+  margin-top: -18px;
+  display: grid;
+  align-items: start;
+}
+.policy-copy {
+  max-width: 76ch;
+}
+.policy-intro {
+  font-size: 1.1rem;
+  margin: 16px 0 24px;
+}
+.policy-copy section {
+  scroll-margin-top: 24px;
+  margin-top: 36px;
+}
+.policy-copy section:not(.help-box) {
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+}
+.policy-copy h2 {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  font-size: clamp(32px, 3.2vw, 44px);
+  margin-bottom: 16px;
+  line-height: 1.05;
+}
+.policy-copy h2 span,
+.policy nav span {
+  font:
+    600 0.86rem/1.5 Inter,
+    sans-serif;
+  letter-spacing: 0.04em;
+  color: #925216;
+}
+.policy-copy section:target h2 span {
+  box-shadow: 0 3px var(--gold);
+}
+.policy-index,
+.policy-mobile {
+  padding: 0 18px;
+  background: #fff3dc;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.policy-index {
+  display: none;
+}
+.policy nav {
+  padding: 6px 0;
+}
+.policy nav a {
+  display: flex;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 0;
+  line-height: 1.45;
+  border-top: 1px solid #ecd9bb;
+  font-size: 0.94rem;
+}
+.policy .help-box .actions {
+  margin-top: 20px;
+  gap: 8px 24px;
+}
+.policy .help-box .actions a {
+  margin-top: 0;
+}
+.policy .help-end {
+  grid-column: 1 / -1;
+}
+.policy .help-end .actions {
+  gap: 0 24px;
+}
+@media (min-width: 900px) {
+  .policy {
+    grid-template-columns: 1.85fr 1fr;
+    column-gap: clamp(44px, 6vw, 96px);
+  }
+  .policy-index {
+    display: block;
+    padding: 22px clamp(18px, 2vw, 34px) 10px;
+  }
+  .policy-mobile {
+    display: none;
+  }
+  .policy-index strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 1.12rem;
+  }
+}
+@media (min-width: 900px) and (min-height: 670px) {
+  .policy-index {
+    position: sticky;
+    top: 24px;
+  }
+}
+@media print {
+  .policy-index,
+  .policy-mobile,
+  .policy .actions,
+  .policy .help-end {
+    display: none;
+  }
+  .policy .help-box,
+  .policy .help-box p {
+    background: none;
+    color: black;
+    padding: 0;
+  }
+  .policy h2 {
+    break-after: avoid;
+  }
+}

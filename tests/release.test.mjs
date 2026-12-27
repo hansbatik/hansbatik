@@ -265,3 +265,21 @@ test('FAQ search covers both question and answer and service pages only load the
     'layanan=workshop',
   )
 })
+
+import { policies } from '../src/policies.ts'
+import { pages } from '../src/model.ts'
+import { descriptions } from '../worker/publicPage.ts'
+
+test('privacy and terms have stable jump links, contact drafts and page descriptions', () => {
+  for (const url of ['/privasi', '/ketentuan']) {
+    const { sections, message } = policies[url]
+    assert.ok(pages[url] && descriptions[url].length <= 160)
+    const ids = new Set(['bantuan', 'utama', 'menu', 'nav', 'root'])
+    for (const [id, title, ...paragraphs] of sections) {
+      assert.match(id, /^[a-z-]+$/)
+      assert.ok(!ids.has(id) && title && paragraphs.length)
+      ids.add(id)
+    }
+    assert.ok(message && !/\d/.test(message))
+  }
+})

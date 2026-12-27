@@ -1,3 +1,4 @@
+import { Policy } from './Policy'
 import { FAQ, OrderGuide } from './Help'
 import { Portfolio } from './Portfolio'
 import { Story } from './Story'
@@ -304,32 +305,6 @@ function Front(props: PageProps) {
     </>
   )
 }
-const notes: Record<string, string[][]> = {
-  '/privasi': [
-    [
-      'Data yang kami gunakan',
-      'Nama, WhatsApp, dan rincian yang Anda berikan di formulir disimpan untuk menanggapi pertanyaan, menyiapkan penawaran, atau memeriksa jadwal. Isikan hanya data yang diperlukan.',
-    ],
-    [
-      'Akses dan pilihan Anda',
-      'Permintaan disimpan di Supabase dan diproses melalui Cloudflare. Akses pengelolaan dibatasi untuk admin. Hubungi kami untuk meminta akses, koreksi, atau penghapusan data Anda.',
-    ],
-    [
-      'Layanan pihak ketiga',
-      'Tautan WhatsApp dan Google Maps membuka layanan pihak ketiga dengan ketentuan privasi masing-masing. Draf WhatsApp baru dikirim jika Anda menekan kirim di WhatsApp.',
-    ],
-  ],
-  '/ketentuan': [
-    [
-      'Informasi produk',
-      'Periksa kembali harga, pilihan varian, jumlah, dan ketersediaan dengan admin sebelum memesan. Warna pada layar dapat berbeda dari kain asli.',
-    ],
-    [
-      'Permintaan dan reservasi',
-      'Formulir mencatat permintaan awal. Rincian pemesanan, waktu produksi, pengiriman, dan jadwal kunjungan perlu disepakati bersama admin. Situs ini tidak menerima pembayaran.',
-    ],
-  ],
-}
 function About({ data }: { data: Store }) {
   const cover = data.gallery?.[0]?.pic
   const history = historyEntries(data.settings.history)
@@ -446,6 +421,7 @@ function Content(props: PageProps) {
     )
   if (path === '/portofolio') return <Portfolio data={data} />
   if (path === '/panduan') return <OrderGuide data={data} query={query} />
+  if (path === '/privasi' || path === '/ketentuan') return <Policy path={path} data={data} />
   if (path === '/faq') return <FAQ data={data} />
   if (path === '/tentang') return <About data={data} />
   const service = services.find((x) => x.slug === path)
@@ -579,19 +555,7 @@ function Content(props: PageProps) {
       </>
     )
   }
-  return (
-    <div className="prose">
-      {notes[path]?.map(([t, b]) => (
-        <section key={t}>
-          <h2>{t}</h2>
-          <p>{b}</p>
-        </section>
-      ))}
-      <a className="btn outline" href="/kontak">
-        Hubungi kami
-      </a>
-    </div>
-  )
+  return null
 }
 export function Home(props: PageProps) {
   const { data, path, offline } = props,

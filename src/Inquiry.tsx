@@ -186,7 +186,7 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
             {message
               ? 'Tanyakan alamat, koleksi, atau kebutuhan lainnya.'
               : work
-                ? 'Sampaikan perkiraan jumlah peserta dan tanggal kunjungan. Untuk outing class sekolah, tulis kelas atau rentang usia peserta di kolom catatan. Jadwal menunggu konfirmasi admin.'
+                ? 'Sampaikan perkiraan jumlah peserta dan tanggal kunjungan. Untuk outing class sekolah, cukup tulis kelas atau rentang usia peserta tanpa nama anak. Jadwal menunggu konfirmasi admin.'
                 : 'Sebutkan kebutuhan dan jumlah pesanan agar kami bisa menyiapkan penawaran yang sesuai.'}
           </p>
           <a
@@ -324,10 +324,20 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
                   autoComplete="off"
                   name="website"
                 />
+                {!message && (
+                  <small className="order-notice">
+                    {work ? 'Jadwal kunjungan' : 'Pesanan'} menunggu konfirmasi admin.{' '}
+                    <a href="/ketentuan" target="_blank" rel="noopener">
+                      Baca syarat dan ketentuan
+                    </a>
+                    .
+                  </small>
+                )}
                 <label className="agree">
                   <input type="checkbox" required name="consent" value="yes" />
                   <span>
-                    Saya setuju data digunakan untuk menanggapi permintaan ini sesuai{' '}
+                    Saya setuju Hans Batik mencatat data saya dan menghubungi saya melalui WhatsApp
+                    untuk menanggapi permintaan ini sesuai{' '}
                     <a href="/privasi" target="_blank" rel="noopener">
                       kebijakan privasi
                     </a>
