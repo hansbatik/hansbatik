@@ -16,6 +16,8 @@ import {
 import {
   pages,
   historyEntries,
+  articleIllustration,
+  articleExcerpt,
   resolvePage,
   photo,
   contact,
@@ -93,15 +95,29 @@ function Location({ data }: { data: Store }) {
     </section>
   )
 }
+function ArticleCover({ item, priority = false }: { item: Article; priority?: boolean }) {
+  if (item.pic) return <Picture pic={item.pic} alt={item.title} priority={priority} />
+  const art = articleIllustration(item)
+  return art ? (
+    <img
+      className="picture"
+      src={art.src}
+      alt={art.alt}
+      loading={priority ? 'eager' : 'lazy'}
+      width={720}
+      height={540}
+    />
+  ) : null
+}
 function Articles({ items }: { items: Article[] }) {
   return (
     <div className="grid articles">
       {items.map((a) => (
         <a className="article" key={a.slug} href={'/blog/' + a.slug}>
-          {a.pic && <Picture pic={a.pic} alt={a.title} />}
+          <ArticleCover item={a} />
           <small>{a.category}</small>
           <h3>{a.title}</h3>
-          <p>{a.body.replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1').slice(0, 115)}…</p>
+          <p>{articleExcerpt(a.body)}</p>
           <span className="more">
             Baca artikel <ArrowUpRight size={16} />
           </span>
@@ -245,6 +261,9 @@ function Front(props: PageProps) {
       <>
         <h2>Inspirasi terbaru</h2>
         <Articles items={data.articles.slice(0, 3)} />
+        <a className="more" href="/blog">
+          Lihat semua artikel <ArrowUpRight size={17} />
+        </a>
       </>
     ),
     galeri: !!data.gallery?.length && (
@@ -558,7 +577,7 @@ function Content(props: PageProps) {
           <small>
             {article.category} · {article.date.slice(0, 10)}
           </small>
-          {article.pic && <Picture priority pic={article.pic} alt={article.title} />}
+          <ArticleCover item={article} priority />
           <Story text={article.body} />
           {article.product && (
             <a className="more" href={'/produk/' + article.product}>

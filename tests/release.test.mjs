@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   empty,
   historyEntries,
+  articleIllustration,
+  articleExcerpt,
   institutionGroups,
   matchProducts,
   productTile,
@@ -221,4 +223,13 @@ test('portfolio separates approved names from photos and limits previews to thei
   assert.equal(pageData(data, '/seragam', '').portfolio.length, 2)
   for (const path of ['/', '/seragam', '/tentang'])
     assert.equal(pageData(data, path, '').settings.institutions, undefined)
+})
+
+test('article covers prefer uploaded photos and excerpts end at a word boundary', () => {
+  const slug = 'motif-lumbon-banyumas'
+  assert.equal(articleIllustration({ slug })?.src, '/ilustrasi/' + slug + '.webp')
+  assert.equal(articleIllustration({ slug, pic: { path: 'real.webp' } }), undefined)
+  assert.equal(articleIllustration({ slug: 'unrelated' }), undefined)
+  assert.equal(articleExcerpt('Pilih **batik**.\n\n## Detail'), 'Pilih batik.')
+  assert.ok(articleExcerpt('kain batik '.repeat(14)).endsWith('batik kain…'))
 })

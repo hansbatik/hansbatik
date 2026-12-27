@@ -1792,3 +1792,24 @@ body:has(.photo-view[open]) {
     aspect-ratio: 16/9;
   }
 }
+
+.articles .picture,
+.prose img.picture[width] {
+  height: auto;
+}
+.articles .article {
+  justify-content: flex-start;
+}
+.articles .article small {
+  color: var(--red);
+  font-weight: 600;
+  margin-top: 6px;
+}
+.articles .article p {
+  font-size: 0.96rem;
+}
+@media (min-width: 960px) {
+  .grid.articles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

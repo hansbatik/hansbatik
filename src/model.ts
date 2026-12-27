@@ -235,3 +235,36 @@ export function institutionGroups(text?: string) {
     })
     .filter((group) => group.names.length > 0)
 }
+
+const articleArt = new Map([
+  ['motif-lumbon-banyumas', 'Daun talas dan motif Lumbon cokelat pada kain biru tua'],
+  ['memilih-motif-seragam-batik', 'Dua kemeja batik, contoh kain, dan pita ukur'],
+  ['batik-tulis-dan-batik-cap', 'Canting tulis dan cap bermotif bunga di atas kain'],
+  ['padu-padan-tas-batik', 'Tas batik merah bata dengan blus krem dan celana biru'],
+  ['panduan-pesan-seragam-batik', 'Kain batik hijau dan sketsa model seragam'],
+  ['memilih-aksesori-batik', 'Pouch dan dompet batik dalam kotak anyaman'],
+])
+export function articleIllustration(article: Pick<Article, 'slug' | 'pic'>) {
+  const alt = articleArt.get(article.slug)
+  return !article.pic && alt
+    ? {
+        src: '/ilustrasi/' + article.slug + '.webp',
+        alt: 'Ilustrasi ' + alt.charAt(0).toLowerCase() + alt.slice(1),
+      }
+    : undefined
+}
+export function articleExcerpt(body: string) {
+  const intro = body
+    .split('\n')[0]
+    .replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/\*+/g, '')
+    .trim()
+  const sentence = intro.match(/^.{45,113}?[.?!](?=\s|$)/)
+  if (sentence) return sentence[0]
+  return intro.length < 115 && body.length !== 115
+    ? intro
+    : intro
+        .slice(0, 115)
+        .replace(/\s+\S*$/, '')
+        .replace(/[,.:]+$/, '') + '…'
+}

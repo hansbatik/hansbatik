@@ -2,7 +2,16 @@ import { productionOrigin, pageData, pageQuery, robots, descriptions } from './p
 import { renderToString } from 'react-dom/server.edge'
 import api from './index'
 import { Home } from '../src/Home'
-import { pages, contact, resolvePage, empty, photo, type Store, type PageProps } from '../src/model'
+import {
+  articleIllustration,
+  pages,
+  contact,
+  resolvePage,
+  empty,
+  photo,
+  type Store,
+  type PageProps,
+} from '../src/model'
 type Env = Parameters<typeof api.fetch>[1] & {
   FORM_LIMIT?: { limit: (opts: { key: string }) => Promise<{ success: boolean }> }
 }
@@ -22,8 +31,10 @@ function meta(props: PageProps) {
     descriptions[path] ||
     title + ' · Seragam dan aksesori batik di Hans Batik Banyumas, Sokaraja.'
   ).slice(0, 160)
-  const pic =
-    path === '/tentang'
+  const art = article && articleIllustration(article)
+  const pic = art
+    ? origin + art.src
+    : path === '/tentang'
       ? photo(data.gallery?.[0]?.pic) || origin + '/ilustrasi/tentang.webp'
       : photo(product?.images[0] || article?.pic || data.settings.hero) || origin + '/logo.webp'
   const crumbs = ['/', ...(group ? [group] : []), path]
@@ -53,7 +64,7 @@ function meta(props: PageProps) {
       headline: title,
       datePublished: article.date,
       url: canonical,
-      ...(article.pic ? { image: pic } : {}),
+      ...(article.pic || art ? { image: pic } : {}),
     })
   const firstPrice = product?.variants[0]?.price ?? product?.price
   if (product)
