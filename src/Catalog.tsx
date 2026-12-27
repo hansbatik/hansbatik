@@ -1,3 +1,4 @@
+import { SaveProduct, CatalogTools, ListHeading, useSaved } from './Shopping'
 import { buyingTips, mixed, overview, catalogOptions } from './collection'
 import { useRef, useState, useEffect } from 'react'
 import {
@@ -249,6 +250,7 @@ export function Grid({
                 Lihat detail <ArrowUpRight size={16} />
               </span>
             </a>
+            <SaveProduct p={p}/>
             <a
               className="plain"
               href={contact(data).chat(
@@ -269,6 +271,17 @@ export function Catalog(props: PageProps) {
     { params, techniques, statuses, priced } = catalogOptions(data.products, query)
   const val = (s: string) => params.get(s) || ''
   const [limit, setLimit] = useState(12)
+  const saved=useSaved()
+  const list=val('daftar')
+  if(list==='riwayat'||list==='favorit'){
+    const bySlug=new Map(data.products.map(p=>[p.slug,p]))
+    const shown=saved[list].flatMap(slug=>bySlug.get(slug)??[])
+    return <>
+      <CatalogTools props={props} active={list}/>
+      <ListHeading name={list}/>
+      {props.offline?<p>Katalog belum tersedia.</p>: !saved.ready?<p>Memuat pilihan…</p>:saved.disabled?<p>Izinkan penyimpanan browser untuk menggunakan fitur ini.</p>:shown.length?<Grid {...props} items={shown}/>:<div className="notice"><h3>{list==='favorit'?'Belum ada produk favorit':'Belum ada produk yang dilihat'}</h3><p>{list==='favorit'?'Ketuk ikon hati pada produk yang Anda sukai.':'Buka detail produk untuk melihatnya kembali di sini.'}</p><a className="btn" href="/katalog">Lihat katalog</a></div>}
+    </>
+  }
   const matched = matchProducts(data.products, params)
   const items = val('urut')
     ? matched
@@ -277,6 +290,7 @@ export function Catalog(props: PageProps) {
   const filters = ['teknik', 'min', 'max', 'status', 'urut'].some((k) => val(k))
   return (
     <>
+      <CatalogTools props={props} active=""/>
       <nav className="catalog-switch" aria-label="Kategori produk">
         {[{ slug: '', name: 'Semua' }, ...data.categories].map((c) => {
           const target = new URLSearchParams(params)
@@ -541,8 +555,10 @@ export function ProductPage(props: PageProps & { product: Product }) {
                 Minta penawaran
               </a>
             )}
+            <SaveProduct p={p} detail/>
             <Share url={origin + path} title={p.name} />
           </div>
+          {!overview(p)&&<div className="saved-links"><a href="/katalog?daftar=favorit">Lihat favorit</a><a href="/katalog?daftar=riwayat">Terakhir dilihat</a></div>}
           {!images.length && <p className="offer-info">{p.description}</p>}
           {overview(p) && (
             <a className="more" href={'/katalog?kategori=' + p.category}>
@@ -555,7 +571,7 @@ export function ProductPage(props: PageProps & { product: Product }) {
               <p>{buyingTips[p.code]}</p>
               <a
                 className="more"
-                href={p.category === 'seragam' ? '/seragam#ukuran' : '/panduan?layanan=aksesori'}
+                href={p.category === 'seragam' ? '/panduan-ukuran' : '/panduan?layanan=aksesori'}
               >
                 {p.category === 'seragam' ? 'Panduan ukuran tim' : 'Panduan memesan aksesori'}{' '}
                 <ArrowUpRight size={16} />

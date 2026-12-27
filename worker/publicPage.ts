@@ -170,7 +170,7 @@ export function pageQuery(url: URL) {
     url.pathname === '/panduan'
       ? ['layanan']
       : url.pathname === '/katalog'
-        ? ['q', 'kategori', 'min', 'max', 'status', 'teknik', 'urut']
+        ? ['q', 'kategori', 'daftar', 'min', 'max', 'status', 'teknik', 'urut']
         : url.pathname === '/blog'
           ? ['q', 'kategori']
           : url.pathname === '/aksesori' || url.pathname === '/seragam'
@@ -187,6 +187,9 @@ export const descriptions: Record<string, string> = {
   '/': 'Jelajahi seragam dan aksesori batik untuk Nusantara. Pilih koleksi untuk Anda, hadiah, atau kebutuhan tim bersama Hans Batik.',
   '/katalog':
     'Cari seragam dan aksesori batik menurut motif, teknik, harga, dan ketersediaan. Pilih koleksi Hans Batik Banyumas untuk kebutuhan Anda.',
+  '/jasa-jahit': 'Konsultasikan kain, ukuran, potongan kemeja atau blus, dan biaya jasa jahit batik bersama Hans Batik di Sokaraja.',
+  '/batik-custom': 'Siapkan logo dan warna instansi untuk motif batik custom. Diskusikan penempatan pola, bahan, jumlah, serta jadwal bersama Hans Batik.',
+  '/panduan-ukuran': 'Ikuti ilustrasi mengukur lebar dada, bahu, panjang baju dan lengan kemeja atau blus sebelum memesan seragam Hans Batik.',
   '/seragam':
     'Pesan seragam batik untuk kantor, sekolah, dan instansi. Lihat contoh seragam, panduan ukuran tim, dan konsultasikan motif serta logo dengan Hans Batik.',
   '/aksesori':

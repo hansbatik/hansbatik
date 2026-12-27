@@ -1,4 +1,5 @@
 import { channels, channelKeys, profile } from '../channels.ts'
+import { readReview, reviewText } from '../reviews.ts'
 import { unpackQuestion } from '../model.ts'
 import type { Photo } from '../model'
 export type Row = Record<string, any>
@@ -11,6 +12,7 @@ export type Snapshot = {
   categories: Row[]
   article_categories: Row[]
   workshops: Row[]
+  testimonials: Row[]
   packages: Row[]
   quotation_requests: Row[]
   workshop_requests: Row[]
@@ -64,6 +66,7 @@ export const names: Record<string, string> = {
   category_id: 'Kategori',
   title: 'Judul',
   body: 'Isi',
+  byline: 'Nama atau inisial yang diizinkan',
   seo_title: 'Judul SEO',
   seo_description: 'Deskripsi meta',
   product_id: 'Produk terkait',
@@ -153,7 +156,7 @@ export const fields: Record<string, string[]> = {
   faqs: ['question', 'answer'],
   media: ['alt'],
   profile: ['display_name'],
-  testimonials: ['body'],
+  testimonials: ['body','byline','media_id'],
 }
 export const groups: Record<string, string[]> = {
   'Tampilan beranda': ['title', 'subtitle', 'announcement', 'hero', 'logo'],
@@ -175,7 +178,7 @@ export const nameOf = (r: Row) =>
   r.title ||
   r.question ||
   r.alt ||
-  r.body?.slice(0, 66) ||
+  (typeof r.body==='string' && readReview(r.body).body.slice(0, 66)) ||
   r.details?.name ||
   r.customer ||
   'Tanpa nama'
@@ -186,7 +189,7 @@ export const formatDate = (s: string) =>
     year: 'numeric',
     timeZone: 'Asia/Jakarta',
   })
-export function initial(type: string, row?: Row): Row {
+export function initial(type: string, row?: Row, media: Row[] = []): Row {
   if (type === 'settings') return { content: { sections: sections.join(',') }, ...row }
   if (type === 'profile') return { display_name: '', ...row }
   const item: Row = {
@@ -201,6 +204,12 @@ export function initial(type: string, row?: Row): Row {
   }
   for (const f of fields[type] || [])
     if (item[f] === undefined) item[f] = f.endsWith('_id') ? null : ''
+  if (type === 'testimonials') {
+    const r=readReview(item.body || '')
+    item.body=r.body
+    item.byline=r.byline
+    item.media_id=media.find(m=>m.path===r.path)?.id || null
+  }
   if (type === 'faqs') Object.assign(item, unpackQuestion(item.question))
   return item
 }
@@ -216,7 +225,7 @@ export const publishable = [
   'testimonials',
   'gallery',
 ]
-export function prepare(type: string, row: Row) {
+export function prepare(type: string, row: Row, media: Row[] = []) {
   if (requests.includes(type)) return { id: row.id, version: row.version, status: row.status }
   const item = structuredClone(row)
   if (type === 'faqs' && item.topic) {
@@ -256,6 +265,13 @@ export function prepare(type: string, row: Row) {
   }
   if (item.published && ['testimonials', 'portfolios', 'gallery'].includes(type) && !item.consent)
     throw Error('Konfirmasi izin publikasi terlebih dahulu.')
+  if(type==='testimonials'){
+    const image=media.find(m=>m.id===item.media_id)
+    if(item.media_id && !image) throw Error('Foto tidak ditemukan. Pilih ulang foto.')
+    item.body=reviewText(item.body||'',item.byline||'',image?.path||'')
+    delete item.byline
+    delete item.media_id
+  }
   return item
 }
 export async function request<T = Row>(path: string, body?: unknown): Promise<T> {

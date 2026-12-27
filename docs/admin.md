@@ -76,3 +76,11 @@ Foto portofolio terpilih juga mengisi beranda, Seragam dan Tentang Kami. Sistem 
 Foto yang dipilih langsung di Pengaturan atau Galeri didahulukan. Bila pilihan itu dikosongkan, sistem mencari judul dan jenis asli di Portofolio. Jika tidak ada yang cocok, ilustrasi muncul kembali. Untuk menarik izin foto, lepas juga pemakaian lain di Pengaturan, Galeri dan konten lain. Cek ulang lewat tab privat.
 
 Untuk katalog dan kegiatan, pilih foto yang cocok dengan produk atau kegiatan masing-masing. Sampul di atas tidak mengubah isi kartu produk.
+
+## Layanan, katalog dan testimoni
+
+- Dari halaman Katalog, ketuk **Unduh PDF** untuk membuat katalog lengkap dari produk publik yang termuat. PDF tetap memuat seluruh katalog ketika pengunjung sedang memakai filter. Pastikan kode, harga, tautan dan foto sesuai sebelum membagikan berkas. Perubahan setelah unduhan tidak mengubah salinan yang sudah dibagikan.
+- Pengunjung dapat menyimpan produk dengan ikon hati dan melihat hingga 12 produk terakhir melalui **Riwayat**. Keduanya tersimpan di browser masing-masing. Tidak ada akun atau daftar favorit yang dapat dibaca admin. Untuk membersihkan riwayat, gunakan **Hapus riwayat**. Ketuk hati sekali lagi untuk menghapus satu favorit.
+- Halaman **Jasa jahit**, **Batik custom** dan **Panduan ukuran** dapat dibagikan dari beranda. Keempat garis dalam panduan mengacu pada ukuran pakaian jadi. Berikan tabel resmi sesuai model melalui WhatsApp. Tautan WhatsApp hanya membuka draf.
+- Di **Testimoni**, masukkan kutipan asli dan, bila diizinkan, nama tampilan atau inisial dan foto yang benar. Unggah hanya foto yang sudah diizinkan untuk akses publik. Konfirmasikan izin atas seluruh materi sebelum menerbitkan. Periksa kembali izin setelah mengedit. Tiga ulasan terbit terbaru muncul di bagian **Cerita pelanggan** jika bagian testimoni aktif.
+- Untuk menarik ulasan, matikan publikasi dan simpan. Jika izin foto dicabut, lepas foto dari seluruh konten terkait lalu hapus dari pustaka dan periksa penyimpanan. Menarik ulasan saja tidak menghapus berkas publik.

@@ -156,6 +156,7 @@ export function UniformGuide({ data }: { data: Store }) {
             ujung bawah, dan panjang lengan dari jahitan bahu. Cocokkan hasil dalam sentimeter
             dengan tabel ukuran model pilihan.
           </p>
+          <a className="more" href="/panduan-ukuran">Lihat ilustrasi pengukuran <ArrowUpRight size={16}/></a>
           <a
             className="more"
             href={contact(data).chat(

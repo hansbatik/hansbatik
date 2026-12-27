@@ -5,6 +5,7 @@ import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-600.css'
 import '@fontsource/cormorant-garamond/latin-600-italic.css'
 import './style.css'
+import './shop.css'
 const el = document.getElementById('root')!
 if (/^\/admin(\/|$)/.test(location.pathname)) {
   document.title = 'Admin · Hans Batik'

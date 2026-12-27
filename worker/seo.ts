@@ -61,6 +61,9 @@ function preview({ path, data, origin }: PageProps) {
     }
   if (art) return { url: origin + art.src, alt: art.alt }
   const illustrations: Record<string, [string, string]> = {
+    '/jasa-jahit': ['panduan-pesan-seragam-batik', 'sketsa kemeja dan blus bersama kain'],
+    '/batik-custom': ['memilih-motif-seragam-batik', 'pilihan warna dan motif batik'],
+    '/panduan-ukuran': ['panduan-pesan-seragam-batik', 'pita ukur dan sketsa seragam'],
     '/seragam': ['panduan-pesan-seragam-batik', 'kain, sketsa seragam dan pita ukur'],
     '/aksesori': ['memilih-aksesori-batik', 'pouch dan dompet batik'],
     '/katalog': ['koleksi', 'seragam dan tas batik'],

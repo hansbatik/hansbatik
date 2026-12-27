@@ -178,7 +178,7 @@ type Props = {
   busyChange: (busy: boolean) => void
 }
 export function Editor({ dirtyChange, type, row, data, close, saved, add, busyChange }: Props) {
-  const [item, set] = useState<Row>(() => initial(type, row)),
+  const [item, set] = useState<Row>(() => initial(type, row, data.media)),
     [busy, lock] = useState(false),
     [note, warn] = useState(''),
     [upload, uploading] = useState(false)
@@ -221,7 +221,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           'public_price',
         ].includes(key)) ||
       (key === 'category_id' && product) ||
-      (key === 'media_id' && !story)
+      (key === 'media_id' && !story && type!=='testimonials')
     const numeric = ['harga', 'price', 'public_price', 'position'].includes(key)
     const image = ['media_id', 'hero', 'image', 'logo'].includes(key)
     const status =
@@ -264,6 +264,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
       )
         patch.slug = slugify(raw)
       if (key === 'slug') auto(false)
+      if (type==='testimonials') patch.consent=false
       update(patch)
     }
     const attrs = {
@@ -315,7 +316,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
             }
             min={0}
             max={key === 'position' ? 100000 : 9999999999999}
-            maxLength={key === 'slug' ? 120 : key === 'alt' ? 180 : 350}
+            maxLength={key === 'byline' ? 90 : key === 'slug' ? 120 : key === 'alt' ? 180 : 350}
             placeholder={
               key === 'availability'
                 ? 'Misalnya Tersedia atau Habis'
@@ -365,7 +366,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
     busyChange(true)
     warn('')
     try {
-      const record = prepare(type, item)
+      const record = prepare(type, item, data.media)
       await write(type, record)
       saved(
         inbound
@@ -531,7 +532,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
             story ||
             setting ||
             offerDetails[type] ||
-            ['gallery', 'portfolios'].includes(type)) && (
+            ['gallery', 'portfolios','testimonials'].includes(type)) && (
             <section>
               <h3>{product ? 'Galeri produk' : 'Tambah foto ke pustaka'}</h3>
               {product && (
@@ -545,6 +546,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
                 onBusy={setUpload}
                 onAdd={(m) => {
                   add(m)
+                  if (type==='testimonials') update({media_id:m.id,consent:false})
                   if (product) {
                     dirtyChange()
                     mark(true)
@@ -600,7 +602,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           )}
           {['testimonials', 'gallery', 'portfolios'].includes(type) && (
             <section>
-              {check('consent', 'Saya memiliki izin untuk menampilkan materi ini di situs publik.')}
+              {check('consent', type==='testimonials'?'Saya memiliki izin untuk menampilkan ulasan asli ini beserta nama dan foto yang dipilih.':'Saya memiliki izin untuk menampilkan materi ini di situs publik.')}
             </section>
           )}
         </fieldset>

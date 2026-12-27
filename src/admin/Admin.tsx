@@ -368,6 +368,8 @@ function Console() {
     if (!target || busy) return
     lock(true)
     try {
+      if (type==='media' && target.path && data?.testimonials?.some((r:Row)=>typeof r.body==='string' && r.body.includes(target.path)))
+        throw Error('Lepaskan foto dari testimoni terlebih dahulu.')
       const result = await write(type, { id: target.id, version: target.version }, true)
       saved(result.warning || 'Data dihapus.')
     } catch (e) {

@@ -42,6 +42,7 @@ export const policies: Record<'/privasi' | '/ketentuan', Policy> = {
         'keamanan',
         'Keamanan dan cookie',
         'Untuk melindungi layanan dari spam, sistem membatasi pengiriman berulang berdasarkan alamat IP dan nomor WhatsApp. Sistem menggunakan penanda permintaan untuk mencegah pencatatan ganda saat Anda mencoba mengirim ulang.',
+        'Browser Anda menyimpan kode tautan produk favorit dan hingga 12 produk terakhir yang Anda lihat di perangkat ini. Daftar ini tidak dikirim ke CRM. Ketuk kembali ikon hati untuk menghapus favorit, atau pilih Hapus riwayat di Katalog. Menghapus data situs di browser akan mengosongkan keduanya.',
         'Panel admin menggunakan cookie untuk menjaga sesi masuk. Anda tidak memerlukan akun admin untuk melihat produk atau mengisi formulir.',
       ],
       [

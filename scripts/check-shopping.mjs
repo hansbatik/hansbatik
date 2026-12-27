@@ -1,0 +1,43 @@
+// Verify the built Worker with local fixtures. No network, no writes to the storefront.
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {PDFDocument} from 'pdf-lib'
+import worker from '../.bundle/site.js'
+import {empty,sheets} from '../src/model.ts'
+import {buildCatalog} from '../src/visitorPDF.ts'
+import {reviewText} from '../src/reviews.ts'
+const origin='https://batik.example'
+const products=[...sheets].flatMap(([category,codes])=>codes.map(code=>({
+ name:code,slug:code.toLowerCase(),code,category,created_at:'2026-12-20',price_mode:'contact',images:[],variants:[],details:{}
+})))
+const fixture={...empty,products,reviews:[reviewText('Test quote','Test byline','cms/00000000-0000-0000-0000-000000000001.webp')]}
+const env={SUPABASE_URL:'https://data.example',SUPABASE_PUBLISHABLE_KEY:'mock',
+ ASSETS:{fetch:async()=>new Response(readFileSync('dist/index.html'))}}
+globalThis.fetch=async url=>{
+ assert.equal(String(url),'https://data.example/rest/v1/rpc/showcase')
+ return Response.json(fixture)
+}
+for(const [path,expected] of [
+ ['/',['Test quote','Test byline','/jasa-jahit','/batik-custom','000000000001.webp']],
+ ['/jasa-jahit',['Konsultasi jahit','/panduan-ukuran']],
+ ['/batik-custom',['Diskusikan motif','/seragam#formulir']],
+ ['/panduan-ukuran',['Lebar dada','Panjang lengan','<marker']],
+ ['/katalog',['Simpan ke favorit','Unduh katalog PDF']],
+ ['/katalog?daftar=favorit',['Produk favorit']],
+ ['/katalog?daftar=riwayat',['Terakhir dilihat']],
+ ['/produk/hb-srg-01',['Simpan ke favorit','/panduan-ukuran']]
+]){
+ const res=await worker.fetch(new Request(origin+path),env)
+ assert.equal(res.status,200,path)
+ const html=await res.text()
+ assert.match(html,/class="float-chat" href="https:\/\/wa\.me\/6285712714445/)
+ for(const token of expected)assert.ok(html.includes(token),path+' '+token)
+}
+const result=await buildCatalog(fixture,origin,async url=>{
+ assert.ok(url.startsWith(origin+'/ilustrasi/preview/HB-'))
+ return new Blob([readFileSync('dist'+new URL(url).pathname)])
+})
+assert.equal(result.missing,0)
+const pdf=await PDFDocument.load(await result.blob.arrayBuffer())
+assert.equal(pdf.getPageCount(),2)
+console.log('Storefront checks passed: 8 routes, 8 illustration images, 2 PDF pages')

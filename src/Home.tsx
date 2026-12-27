@@ -1,3 +1,5 @@
+import {Shopping,FloatingChat,Reviews} from './Shopping'
+import {Tailoring,SizeGuide,TailorLinks} from './Tailoring'
 import { Channels } from './SocialLinks'
 import { WhyHans, UniformIntro, UniformGuide } from './Services'
 import { latestSelection } from './collection'
@@ -189,7 +191,7 @@ function Front(props: PageProps) {
       </>
     ),
     layanan: (
-      <div className="home-workshop">
+      <><TailorLinks/><div className="home-workshop">
         <div>
           <div className="tag">Workshop &amp; outing class</div>
           <h2>Satu kelas, beragam karya</h2>
@@ -212,17 +214,10 @@ function Front(props: PageProps) {
           <span className="art-caption">Ilustrasi</span>
         </div>
       </div>
-    ),
+    </>),
     keunggulan: <WhyHans />,
     portofolio: data.portfolio.length > 0 && <Portfolio data={data} preview />,
-    testimoni: data.reviews.length > 0 && (
-      <>
-        <h2>Cerita pelanggan</h2>
-        {data.reviews.slice(0, 3).map((r, i) => (
-          <blockquote key={i}>{r}</blockquote>
-        ))}
-      </>
-    ),
+    testimoni: data.reviews.length > 0 && <Reviews reviews={data.reviews}/>,
     artikel: data.articles.length > 0 && (
       <>
         <h2>Inspirasi terbaru</h2>
@@ -430,6 +425,8 @@ function Content(props: PageProps) {
       </>
     )
   if (product) return <ProductPage {...props} product={product} />
+  if(path==='/jasa-jahit'||path==='/batik-custom')return <Tailoring data={data} custom={path==='/batik-custom'}/>
+  if(path==='/panduan-ukuran')return <SizeGuide data={data}/>
   if (path === '/katalog') return <Catalog {...props} />
   if (path === '/kontak')
     return (
@@ -495,7 +492,7 @@ function Content(props: PageProps) {
             <Grid {...props} items={data.products.slice(0, 4)} />
           </>
         )}
-        {path === '/seragam' && <UniformGuide data={data} />}
+        {path === '/seragam' && <><TailorLinks/><UniformGuide data={data}/></>}
         <Portfolio data={data} kind={path.slice(1)} />
         <Inquiry {...props} />
         <h2>Pertanyaan umum</h2>
@@ -605,6 +602,9 @@ export function Home(props: PageProps) {
     ['Portofolio', '/portofolio'],
     ['Inspirasi', '/blog'],
     ['Kontak', '/kontak'],
+    ['Jasa jahit', '/jasa-jahit'],
+    ['Batik custom','/batik-custom'],
+    ['Panduan ukuran','/panduan-ukuran'],
   ]
   return (
     <>
@@ -651,6 +651,7 @@ export function Home(props: PageProps) {
           </button>
         </div>
       </header>
+      <Shopping product={resolvePage(data,path).product}>
       <main id="utama">
         {offline && (
           <aside role="status">
@@ -676,6 +677,8 @@ export function Home(props: PageProps) {
           </div>
         )}
       </main>
+      <FloatingChat {...props}/>
+      </Shopping>
       <footer>
         <div className="wrap foot">
           <div>
@@ -706,6 +709,8 @@ export function Home(props: PageProps) {
             <a href={maps}>Lokasi toko</a>
           </div>
           <div>
+            <a href="/katalog?daftar=favorit">Favorit saya</a>
+            <a href="/katalog?daftar=riwayat">Terakhir dilihat</a>
             {['/panduan', '/faq', '/privasi', '/ketentuan'].map((u) => (
               <a key={u} href={u}>
                 {pages[u]}
