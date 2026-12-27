@@ -1,4 +1,4 @@
-import { productionOrigin, pageData, pageQuery, robots } from './publicPage'
+import { domainRedirect, productionOrigin, pageData, pageQuery, robots } from './publicPage'
 import { encode, json, meta } from './seo'
 import { renderToString } from 'react-dom/server.edge'
 import api from './index'
@@ -62,6 +62,8 @@ export default {
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url),
       path = url.pathname
+    const redirect = domainRedirect(url, request.method, env.PUBLIC_ORIGIN)
+    if (redirect) return redirect
     const live = productionOrigin(url.origin, env.PUBLIC_ORIGIN)
     if (path === '/robots.txt') {
       if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })

@@ -45,7 +45,8 @@ const services = [
     slug: '/aksesori',
     icon: ShoppingBag,
     title: 'Aksesori',
-    intro: 'Temukan tas, dompet, dan pouch untuk sehari-hari atau pilih hampers batik untuk hadiah.',
+    intro:
+      'Temukan tas, dompet, dan pouch untuk sehari-hari atau pilih hampers batik untuk hadiah.',
   },
   {
     slug: '/workshop',
@@ -269,10 +270,14 @@ function Front(props: PageProps) {
       : Object.keys(parts)
   return (
     <>
-      <section className={photo(s.hero) ? 'hero' : 'hero illustrated'}>
+      <section className={photo(data.cover) ? 'hero photographed' : 'hero illustrated'}>
         <div className="visual">
-          {photo(s.hero) ? (
-            <img src={photo(s.hero)} alt={s.hero?.alt || ''} fetchPriority="high" />
+          {photo(data.cover) ? (
+            <img
+              src={photo(data.cover)}
+              alt={data.cover?.alt || 'Hans Batik'}
+              fetchPriority="high"
+            />
           ) : (
             <>
               <img
@@ -320,7 +325,7 @@ function Front(props: PageProps) {
   )
 }
 function About({ data }: { data: Store }) {
-  const cover = data.gallery?.[0]?.pic
+  const cover = data.cover
   const history = historyEntries(data.settings.history)
   return (
     <div className="about">
@@ -329,7 +334,7 @@ function About({ data }: { data: Store }) {
           <div className="tag">Dari Sokaraja untuk Nusantara</div>
           <h1>{pages['/tentang']}</h1>
         </div>
-        <div className="about-image">
+        <div className={cover && !data.gallery?.length ? 'about-image branded' : 'about-image'}>
           {cover && photo(cover) ? (
             <Picture pic={cover} alt="Galeri Hans Batik" priority />
           ) : (

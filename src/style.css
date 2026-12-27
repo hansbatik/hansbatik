@@ -1200,6 +1200,35 @@ dialog .actions {
 }
 
 /* Cover illustration and category art are replaced by CMS photography when available. */
+.about-image.branded img {
+  object-position: center 83%;
+}
+.photographed .visual {
+  height: clamp(204px, 64vw, 430px);
+}
+.photographed .visual img {
+  object-position: center 63%;
+}
+.photographed .visual:after {
+  height: 0;
+}
+@media (max-width: 839px) {
+  .photographed .copy {
+    padding-top: 22px;
+  }
+}
+@media (min-width: 840px) {
+  .photographed .visual {
+    width: min(46vw, 640px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    right: max(5%, (100% - 1240px) / 2);
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 18% 14px 14px 14px;
+    box-shadow: -5px 6px #ffce64, -10px 12px #8a1924;
+  }
+}
 .illustrated {
   background: #fff9ee;
 }
@@ -1221,12 +1250,12 @@ dialog .actions {
 .illustrated .copy {
   padding-top: 8px;
 }
-.illustrated .copy p {
+.hero .copy p {
   max-width: 39ch;
   font-size: clamp(0.94rem, 1.23vw, 1.1rem);
   line-height: 1.55;
 }
-.illustrated .copy h1 {
+.hero .copy h1 {
   margin-bottom: 18px;
   line-height: 0.92;
 }
@@ -1482,17 +1511,17 @@ a:hover .category-art {
   font-size: 1.38rem;
 }
 @media (max-width: 599px) {
-  .illustrated .copy h1 {
+  .hero .copy h1 {
     font-size: clamp(43px, 11vw, 62px);
   }
-  .illustrated .copy .actions {
+  .hero .copy .actions {
     margin-top: 12px;
     gap: 8px;
   }
-  .illustrated .copy .btn {
+  .hero .copy .btn {
     min-height: 46px;
   }
-  .illustrated .copy .search input {
+  .hero .copy .search input {
     height: 48px;
   }
   .catalog-switch {
@@ -1507,7 +1536,7 @@ a:hover .category-art {
     width: 115%;
     margin-left: -15%;
   }
-  .illustrated .copy h1 {
+  .hero .copy h1 {
     font-size: 68px;
   }
 }
@@ -1550,14 +1579,14 @@ a:hover .category-art {
     bottom: 16px;
     right: 18px;
   }
-  .illustrated .copy {
+  .hero .copy {
     padding: clamp(38px, 4vw, 62px) 0;
     width: 43%;
   }
-  .illustrated .copy h1 {
+  .hero .copy h1 {
     font-size: clamp(66px, 7.2vw, 104px);
   }
-  .illustrated .copy .btn {
+  .hero .copy .btn {
     font-size: clamp(0.84rem, 1.28vw, 0.98rem);
     white-space: nowrap;
   }
@@ -2459,7 +2488,7 @@ footer :focus-visible,
     grid-row: 1;
   }
   .design-cover img {
-    max-height: 255px;
+    max-height: 410px;
   }
   .home-workshop,
   .uniform-intro {

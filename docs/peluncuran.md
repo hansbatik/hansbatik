@@ -108,3 +108,10 @@ Asumsi GitHub Free, Workers Free dan Supabase Free. Perkiraan **US$0 per bulan**
 | [Supabase](https://supabase.com/pricing) | Free 500 MB database, 1 GB berkas, 5 GB egress dan 5 GB egress cache, 50.000 pengguna aktif bulanan. Proyek gratis bisa dijeda setelah seminggu tanpa aktivitas. Pro mulai US$25 per bulan. |
 
 Database sekitar 13 MB saat audit. Pantau pemakaian mingguan, terutama transfer foto, jumlah permintaan, waktu CPU dan ketersediaan database. Contoh 10.000 pemuatan foto tanpa cache masing-masing 300 KB setara sekitar 3 GB sebelum data lainnya. Tinjau paket lebih tinggi bila kuota atau kebutuhan ketersediaan menuntutnya. Tidak ada pembelian pada fase ini.
+
+## Pemeriksaan domain setelah Fase 7
+
+- Saat domain resmi sudah disetujui, verifikasi zona dan konflik DNS sebelum menyambungkan alamat utama serta versi www ke Worker. Pastikan sertifikat kedua alamat siap, pengaturan Auth sesuai, dan pemilik menyetujui indeks. Jangan mengalihkan email atau menimpa situs lama tanpa persetujuan.
+- Setelah PUBLIC_ORIGIN aktif, Worker mengarahkan permintaan GET dan HEAD dari versi www atau tanpa www ke alamat yang dipilih. HTTP juga diarahkan ke HTTPS bila permintaan mencapai Worker. Periksa HTTPS dari luar untuk aset statis yang disajikan langsung Cloudflare. Uji satu tautan produk beserta parameter asalnya. Formulir harus dibuka pada alamat utama.
+- Jalankan `node scripts/check-seo.mjs` untuk situs uji dan `node scripts/check-seo.mjs https://batik.example` dengan alamat HTTPS resmi sebagai pengganti contoh untuk situs aktif. Skrip memeriksa robots, sitemap, status indeks, alamat kanonis, struktur halaman, gambar berbagi dan login tanpa mengirim formulir.
+- Jika pemeriksaan gagal, tahan promosi. Kosongkan PUBLIC_ORIGIN untuk mematikan pengalihan aplikasi dan izin indeks. Periksa kembali pengaturan Auth dan sertifikat sebelum mengaktifkan ulang. Hasil simulasi lokal tidak membuktikan status DNS atau sertifikat domain resmi.

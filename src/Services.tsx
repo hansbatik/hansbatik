@@ -8,7 +8,7 @@ import {
   Paintbrush,
   ClipboardList,
 } from 'lucide-react'
-import { contact, type Store } from './model'
+import { contact, photo, type Store } from './model'
 
 export function WhyHans() {
   return (
@@ -75,14 +75,24 @@ export function UniformIntro({ data, intro }: { data: Store; intro: string }) {
         </div>
       </div>
       <div className="design-cover">
-        <img
-          src="/ilustrasi/panduan-pesan-seragam-batik.webp"
-          fetchPriority="high"
-          alt="Ilustrasi sketsa kemeja dan blus bersama contoh kain dan pita ukur"
-          width={720}
-          height={540}
-        />
-        <span className="art-caption">Ilustrasi</span>
+        {photo(data.cover) ? (
+          <img
+            src={photo(data.cover)}
+            fetchPriority="high"
+            alt={data.cover?.alt || 'Seragam Hans Batik'}
+          />
+        ) : (
+          <>
+            <img
+              src="/ilustrasi/panduan-pesan-seragam-batik.webp"
+              fetchPriority="high"
+              alt="Ilustrasi sketsa kemeja dan blus bersama contoh kain dan pita ukur"
+              width={720}
+              height={540}
+            />
+            <span className="art-caption">Ilustrasi</span>
+          </>
+        )}
       </div>
       <div className="order-steps">
         <h2>Alur pesanan instansi</h2>
@@ -108,9 +118,9 @@ export function UniformGuide({ data }: { data: Store }) {
           <Palette aria-hidden="true" />
           <h3>Motif dan logo</h3>
           <p>
-            Kirim acuan motif instansi atau sketsa Anda lewat WhatsApp. Untuk desain khusus, tunjukkan
-            warna utama dan letak logo yang diinginkan, misalnya di dada kiri. Gunakan logo yang sudah
-            diizinkan.
+            Kirim acuan motif instansi atau sketsa Anda lewat WhatsApp. Untuk desain khusus,
+            tunjukkan warna utama dan letak logo yang diinginkan, misalnya di dada kiri. Gunakan
+            logo yang sudah diizinkan.
           </p>
           <a
             className="more"
@@ -143,8 +153,8 @@ export function UniformGuide({ data }: { data: Store }) {
           <h3>Panduan ukuran tim</h3>
           <p>
             Bentangkan kemeja yang pas. Ukur lebar dada dari ketiak ke ketiak, panjang dari bahu ke
-            ujung bawah, dan panjang lengan dari jahitan bahu. Cocokkan hasil dalam sentimeter dengan
-            tabel ukuran model pilihan.
+            ujung bawah, dan panjang lengan dari jahitan bahu. Cocokkan hasil dalam sentimeter
+            dengan tabel ukuran model pilihan.
           </p>
           <a
             className="more"
@@ -193,7 +203,8 @@ export function VisitPlan({ activity }: { activity?: string }) {
         <li>Siapkan tanggal alternatif, jumlah peserta, dan jumlah pendamping.</li>
         <li>Konfirmasi durasi, jam mulai, kapasitas per sesi, dan biaya per peserta.</li>
         <li>
-          Tanyakan alat dan bahan, fasilitas, pilihan konsumsi, serta kapan karya dapat dibawa pulang.
+          Tanyakan alat dan bahan, fasilitas, pilihan konsumsi, serta kapan karya dapat dibawa
+          pulang.
         </li>
       </ul>
       <a className="more" href="/panduan?layanan=workshop">

@@ -23,7 +23,11 @@ const titles: Record<string, string> = {
 }
 
 export const encode = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
+  s
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
 export const json = (data: unknown) => JSON.stringify(data).replaceAll('<', '\\u003c')
 function snippet(s: string) {
   const text = s
@@ -41,7 +45,10 @@ function preview({ path, data, origin }: PageProps) {
   const { product, article } = resolvePage(data, path)
   const art = article && articleIllustration(article)
   const image =
-    product?.images[0] || article?.pic || (path === '/tentang' ? data.gallery?.[0]?.pic : undefined)
+    product?.images[0] ||
+    article?.pic ||
+    data.cover ||
+    (path === '/portofolio' ? data.portfolio[0]?.pic : undefined)
   if (image && photo(image))
     return {
       url: photo(image)!,
@@ -68,7 +75,8 @@ function preview({ path, data, origin }: PageProps) {
   return {
     url: photo(hero) || origin + '/ilustrasi/banyumas.webp',
     alt:
-      hero?.alt || (photo(hero) ? 'Hans Batik' : 'Ilustrasi pasangan berbusana batik dan tas batik'),
+      hero?.alt ||
+      (photo(hero) ? 'Hans Batik' : 'Ilustrasi pasangan berbusana batik dan tas batik'),
   }
 }
 

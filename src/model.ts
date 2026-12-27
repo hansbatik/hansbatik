@@ -66,6 +66,7 @@ export type Store = {
   articles: Article[]
   categories: { name: string; slug: string }[]
   offers: Offer[]
+  cover?: Photo
   gallery?: { title: string; pic: Photo }[]
   portfolio: { title: string; kind: string; pic: Photo }[]
   reviews: string[]
@@ -107,6 +108,7 @@ export const empty: Store = {
   faqs: [],
 }
 export const aboutPhotoTitle = 'Tentang Hans Batik'
+export const uniformPhotoTitle = 'Seragam Hans Batik'
 // A year and heading on the first line are optional. Plain CMS text still works.
 export function historyEntries(history?: string) {
   return (history || '')

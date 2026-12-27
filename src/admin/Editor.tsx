@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { ArrowLeft, Plus, Check, Save, Trash2, Eye } from 'lucide-react'
 import { Story } from '../Story'
-import { photo, aboutPhotoTitle, faqTopics } from '../model'
+import { photo, aboutPhotoTitle, uniformPhotoTitle, faqTopics } from '../model'
 import {
   names,
   fields,
@@ -328,8 +328,8 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
         {image && value && <Thumbnail row={data.media.find((m) => m.id === value)} />}
         {type === 'gallery' && key === 'title' && (
           <small>
-            Gunakan judul “{aboutPhotoTitle}” untuk mengganti ilustrasi halaman Tentang setelah foto
-            dipublikasikan.
+            Gunakan judul “{aboutPhotoTitle}” atau “{uniformPhotoTitle}” untuk mengganti foto utama
+            halaman Tentang atau Seragam. Foto akan tampil setelah diterbitkan.
           </small>
         )}
         {key === 'institutions' && (

@@ -62,3 +62,17 @@ Migrasi `20261225073129_admin_content.sql` menambahkan galeri, thumbnail, urutan
 | HP Android fisik dan keyboard layar sentuh | Belum diuji | Perlu verifikasi perangkat nyata. |
 
 Gunakan database uji terpisah untuk pengulangan tes. Jangan mencatat token, alamat akun, isi permintaan atau tangkapan layar pelanggan dalam repositori.
+
+## Foto utama dari HP
+
+Foto portofolio terpilih juga mengisi beranda, Seragam dan Tentang Kami. Sistem membaca status terbit dan izin pada setiap kunjungan. Perubahan ikut berlaku pada gambar pratinjau tautan.
+
+| Halaman | Foto pilihan dari Portofolio | Cara menggantinya |
+| --- | --- | --- |
+| Beranda | Batik kuning dengan aksen hijau | Pengaturan website → Tampilan beranda → Foto utama |
+| Seragam | Seragam batik hijau toska | Terbitkan foto di Galeri dengan judul **Seragam Hans Batik** |
+| Tentang Kami | Ragam gaya berkain batik | Terbitkan foto di Galeri dengan judul **Tentang Hans Batik** |
+
+Foto yang dipilih langsung di Pengaturan atau Galeri didahulukan. Bila pilihan itu dikosongkan, sistem mencari judul dan jenis asli di Portofolio. Jika tidak ada yang cocok, ilustrasi muncul kembali. Untuk menarik izin foto, lepas juga pemakaian lain di Pengaturan, Galeri dan konten lain. Cek ulang lewat tab privat.
+
+Untuk katalog dan kegiatan, pilih foto yang cocok dengan produk atau kegiatan masing-masing. Sampul di atas tidak mengubah isi kartu produk.

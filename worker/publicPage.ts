@@ -1,6 +1,8 @@
 import { collection, latestSelection } from '../src/collection.ts'
 import {
   aboutPhotoTitle,
+  uniformPhotoTitle,
+  photo,
   empty,
   inquiryKind,
   unpackQuestion,
@@ -15,9 +17,24 @@ import {
 export function productionOrigin(origin: string, configured?: string) {
   return (
     origin === configured &&
-    /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/.test(origin) &&
+    origin.length <= 261 &&
+    /^https:\/\/(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(origin) &&
+    origin !== 'https://workers.dev' &&
     !origin.endsWith('.workers.dev')
   )
+}
+// Only the configured domain and its www counterpart, if both are routed to this Worker.
+export function domainRedirect(url: URL, method: string, configured?: string) {
+  if (!configured || !productionOrigin(configured, configured) || url.origin === configured) return
+  if (url.port || !['http:', 'https:'].includes(url.protocol)) return
+  const main = new URL(configured).hostname
+  const alias = main.startsWith('www.') ? main.slice(4) : 'www.' + main
+  if (url.hostname !== main && url.hostname !== alias) return
+  if (method !== 'GET' && method !== 'HEAD') {
+    return new Response(null, { status: 421, headers: { 'cache-control': 'no-store' } })
+  }
+  // Keep even a path beginning with two slashes on our own origin.
+  return Response.redirect(configured + url.pathname + url.search, 308)
 }
 export function robots(origin: string, live: boolean) {
   return (
@@ -46,8 +63,16 @@ export function pageData(data: Store, path: string, query: string): Store {
   const page = { ...empty, settings }
   const portfolio = () =>
     data.portfolio.map((p) => (p.kind.toLowerCase() === 'suvenir' ? { ...p, kind: 'Aksesori' } : p))
+  // Resolve selections only from published, consented records on each request.
+  const selected = (kind: string, title: string) =>
+    data.portfolio.find((p) => p.kind === kind && p.title === title && photo(p.pic))?.pic
+  const galleryCover = (title: string) =>
+    data.gallery?.find((g) => photo(g.pic) && g.title.trim().toLowerCase() === title.toLowerCase())
   const listed = collection(data.products)
   if (path === '/') {
+    const cover = photo(settings.hero)
+      ? settings.hero
+      : selected('Seragam', 'Batik kuning dengan aksen hijau')
     const latest = latestSelection(listed)
     const featured = listed.filter((p) => p.featured).slice(0, 4)
     return {
@@ -55,16 +80,21 @@ export function pageData(data: Store, path: string, query: string): Store {
       categories: data.categories,
       products: listed.filter((p) => latest.includes(p) || featured.includes(p)).map(card),
       gallery: data.gallery,
-      portfolio: portfolio().slice(0, 3),
+      cover,
+      portfolio: portfolio()
+        .filter((p) => !cover || p.pic?.path !== cover.path)
+        .slice(0, 3),
       reviews: data.reviews.slice(0, 3),
       articles: data.articles.slice(0, 3).map(preview),
     }
   }
   if (path === '/tentang') {
-    const cover = data.gallery?.find(
-      (g) => g.pic?.path && g.title.trim().toLowerCase() === aboutPhotoTitle.toLowerCase(),
-    )
-    return { ...page, gallery: cover ? [cover] : [] }
+    const entry = galleryCover(aboutPhotoTitle)
+    return {
+      ...page,
+      gallery: entry ? [entry] : [],
+      cover: entry?.pic ?? selected('Busana', 'Ragam gaya berkain batik'),
+    }
   }
   if (path === '/katalog') {
     const search = !!new URLSearchParams(query).get('q')?.trim()
@@ -93,6 +123,11 @@ export function pageData(data: Store, path: string, query: string): Store {
     const products = category === 'workshop' ? [] : listed.filter((p) => p.category === category)
     return {
       ...page,
+      cover:
+        path === '/seragam'
+          ? (galleryCover(uniformPhotoTitle)?.pic ??
+            selected('Seragam', 'Seragam batik hijau toska'))
+          : undefined,
       offers: data.offers.filter((o) => o.kind === kind),
       portfolio: portfolio().filter((p) => p.kind.toLowerCase() === category),
       faqs: data.faqs.filter((f) => unpackQuestion(f.question).topic.toLowerCase() === category),
