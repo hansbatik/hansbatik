@@ -1,3 +1,4 @@
+import { Channels } from './SocialLinks'
 import { WhyHans, UniformIntro, UniformGuide } from './Services'
 import { latestSelection } from './collection'
 import { Policy } from './Policy'
@@ -103,6 +104,7 @@ function ArticleCover({ item, priority = false }: { item: Article; priority?: bo
       src={art.src}
       alt={art.alt}
       loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
       width={720}
       height={540}
     />
@@ -428,6 +430,7 @@ function Content(props: PageProps) {
     return (
       <>
         <Location data={data} />
+        <Channels data={data} />
         <Inquiry {...props} />
       </>
     )
@@ -502,7 +505,8 @@ function Content(props: PageProps) {
       <>
         <article className="prose">
           <small>
-            {article.category} · {article.date.slice(0, 10)}
+            {article.category && article.category + ' · '}Hans Batik ·{' '}
+            <time dateTime={article.date}>{article.date.slice(0, 10)}</time>
           </small>
           <ArticleCover item={article} priority />
           <Story text={article.body} />
@@ -578,7 +582,10 @@ export function Home(props: PageProps) {
       <img
         width="50"
         height="50"
-        src={photo(s.logo?.thumb ? { ...s.logo, path: s.logo.thumb } : s.logo) || '/logo.webp'}
+        src={
+          photo(s.logo?.thumb ? { ...s.logo, path: s.logo.thumb } : s.logo) ||
+          '/ilustrasi/preview/logo.webp'
+        }
         alt=""
       />
       Hans Batik
@@ -676,6 +683,7 @@ export function Home(props: PageProps) {
             <a href={wa}>
               WhatsApp <ArrowUpRight size={16} />
             </a>
+            <Channels data={data} compact />
           </div>
           <div>
             {links.slice(0, 5).map(([l, u]) => (
@@ -698,14 +706,6 @@ export function Home(props: PageProps) {
                 {pages[u]}
               </a>
             ))}
-            {(['instagram', 'tiktok', 'facebook', 'shopee'] as const).map(
-              (k) =>
-                s[k]?.startsWith('https://') && (
-                  <a key={k} href={s[k]}>
-                    {k}
-                  </a>
-                ),
-            )}
           </div>
         </div>
       </footer>

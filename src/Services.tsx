@@ -77,6 +77,7 @@ export function UniformIntro({ data, intro }: { data: Store; intro: string }) {
       <div className="design-cover">
         <img
           src="/ilustrasi/panduan-pesan-seragam-batik.webp"
+          fetchPriority="high"
           alt="Ilustrasi sketsa kemeja dan blus bersama contoh kain dan pita ukur"
           width={720}
           height={540}

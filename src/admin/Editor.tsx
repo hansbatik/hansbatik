@@ -455,6 +455,13 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
               {Object.entries(groups).map(([label, keys]) => (
                 <section key={label}>
                   <h3>{label}</h3>
+                  {label === 'Kanal resmi' && (
+                    <small>
+                      Tempel tautan lengkap profil atau toko, misalnya
+                      https://www.tiktok.com/@namatoko. Kosongkan untuk menyembunyikan kanal. Tautan
+                      tampil di Kontak dan bagian bawah website.
+                    </small>
+                  )}
                   <div className="pair">{keys.map((k) => field(k, 'content'))}</div>
                 </section>
               ))}

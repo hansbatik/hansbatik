@@ -6,6 +6,7 @@ import {
   SlidersHorizontal,
   ZoomIn,
   Share2,
+  Copy,
   X,
   MessageCircle,
   ChevronLeft,
@@ -73,24 +74,71 @@ export function Picture({
 }
 export function Share({ url, title }: { url: string; title: string }) {
   const [msg, set] = useState('')
+  const modal = useRef<HTMLDialogElement>(null)
+  const [native, enable] = useState(false)
+  useEffect(() => enable(typeof navigator.share === 'function'), [])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      set('Tautan disalin')
+    } catch {
+      set('Pilih dan salin tautan di bawah.')
+    }
+  }
   async function share() {
     try {
-      if (navigator.share) await navigator.share({ title, url })
-      else {
-        await navigator.clipboard.writeText(url)
-        set('Tautan disalin')
-      }
+      await navigator.share({ title, url })
+      modal.current?.close()
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') set(url)
+      if ((e as Error).name !== 'AbortError') set('Pilih aplikasi lain atau salin tautan.')
     }
   }
   return (
     <>
-      <button type="button" className="plain" onClick={share}>
+      <button
+        type="button"
+        className="plain"
+        aria-haspopup="dialog"
+        onClick={() => {
+          set('')
+          modal.current?.showModal()
+        }}
+      >
         <Share2 size={18} />
         Bagikan
       </button>
-      <small role="status">{msg}</small>
+      <dialog ref={modal} className="share-menu" aria-label="Bagikan tautan">
+        <div>
+          <h3>Bagikan tautan</h3>
+          <button type="button" aria-label="Tutup" onClick={() => modal.current?.close()}>
+            <X size={20} />
+          </button>
+        </div>
+        <p>{title}</p>
+        <a
+          className="btn"
+          href={'https://wa.me/?text=' + encodeURIComponent(title + ' · Hans Batik\n' + url)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle size={18} />
+          Bagikan ke WhatsApp
+        </a>
+        {native && (
+          <button type="button" className="btn outline" onClick={share}>
+            <Share2 size={18} />
+            Aplikasi lainnya
+          </button>
+        )}
+        <button type="button" className="btn outline" onClick={copy}>
+          <Copy size={18} />
+          Salin tautan
+        </button>
+        <small role="status">{msg}</small>
+        {msg.startsWith('Pilih dan') && (
+          <input readOnly aria-label="Tautan" onFocus={(e) => e.target.select()} value={url} />
+        )}
+      </dialog>
     </>
   )
 }
@@ -136,12 +184,13 @@ function ProductArt({ product, detail = false }: { product: Product; detail?: bo
   if (!tile) return <CategoryArt category={product.category} />
   return (
     <>
-      <span className={'category-art product-art ' + tile}>
+      <span className="category-art product-art">
         <img
-          src={'/ilustrasi/' + product.category + '.webp'}
+          src={'/ilustrasi/preview/' + product.code + (detail ? '.jpg' : '.webp')}
           alt={'Ilustrasi ' + product.name}
-          width={1254}
-          height={1254}
+          width={detail ? 627 : 384}
+          height={detail ? 627 : 384}
+          fetchPriority={detail ? 'high' : 'auto'}
           loading={detail ? 'eager' : 'lazy'}
         />
         <span className="art-caption">Ilustrasi</span>

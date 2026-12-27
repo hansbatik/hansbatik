@@ -1,3 +1,4 @@
+import { channels, channelKeys, profile } from '../channels.ts'
 import { unpackQuestion } from '../model.ts'
 import type { Photo } from '../model'
 export type Row = Record<string, any>
@@ -86,6 +87,7 @@ export const names: Record<string, string> = {
   address: 'Alamat',
   hours: 'Jam buka',
   maps: 'Tautan Google Maps',
+  tiktok: 'TikTok',
   whatsapp: 'WhatsApp (628…)',
   about: 'Profil toko',
   history: 'Sejarah',
@@ -237,10 +239,21 @@ export function prepare(type: string, row: Row) {
     throw Error('Lengkapi slug untuk tautan.')
   if (type === 'settings' && item.content.whatsapp && !/^628\d{7,11}$/.test(item.content.whatsapp))
     throw Error('Gunakan awalan 628 untuk WhatsApp tanpa spasi.')
-  if (type === 'settings')
-    for (const k of ['maps', 'instagram', 'facebook', 'tiktok', 'shopee'])
-      if (item.content[k] && !/^https:\/\/[^\s]+$/i.test(item.content[k]))
-        throw Error('Gunakan tautan HTTPS lengkap.')
+  if (type === 'settings') {
+    if (item.content.maps && !/^https:\/\/[^\s]+$/i.test(item.content.maps))
+      throw Error('Gunakan tautan HTTPS lengkap.')
+    for (const k of channelKeys) {
+      if (!item.content[k]) continue
+      const channel = profile(k, item.content[k])
+      if (!channel)
+        throw Error(
+          'Periksa tautan profil ' +
+            channels[k].name +
+            ' di Kanal resmi. Gunakan alamat HTTPS lengkap milik akun, bukan tautan kiriman.',
+        )
+      item.content[k] = channel.href
+    }
+  }
   if (item.published && ['testimonials', 'portfolios', 'gallery'].includes(type) && !item.consent)
     throw Error('Konfirmasi izin publikasi terlebih dahulu.')
   return item

@@ -153,9 +153,9 @@ export const descriptions: Record<string, string> = {
   '/katalog':
     'Cari seragam dan aksesori batik menurut motif, teknik, harga, dan ketersediaan. Pilih koleksi Hans Batik Banyumas untuk kebutuhan Anda.',
   '/seragam':
-    'Diskusikan motif, ukuran, jumlah, dan jadwal seragam batik untuk sekolah, kantor, komunitas atau instansi. Ajukan penawaran ke Hans Batik.',
+    'Pesan seragam batik untuk kantor, sekolah, dan instansi. Lihat contoh seragam, panduan ukuran tim, dan konsultasikan motif serta logo dengan Hans Batik.',
   '/aksesori':
-    'Pilih tas, dompet, pouch, dan hampers batik untuk sehari-hari atau hadiah. Minta foto, harga, dan penawaran dari Hans Batik.',
+    'Cari tas, dompet, pouch, dan hampers batik untuk oleh-oleh atau hadiah instansi. Tanyakan pilihan motif, ukuran, isi paket, dan harga ke Hans Batik.',
   '/workshop':
     'Pilih workshop membatik, melukis gerabah, atau melukis tampah di Hans Batik, Sokaraja. Tanyakan harga per peserta dan ajukan jadwal outing class.',
   '/kontak':

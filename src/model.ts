@@ -16,7 +16,7 @@ export type Product = {
   variants: { sku: string; price: number | null; options: Display }[]
 }
 // Codes in reading order on each illustration sheet. Photos take priority.
-const sheets = new Map([
+export const sheets = new Map([
   ['seragam', ['HB-SRG-01', 'HB-SRG-02', 'HB-SRG-03', 'HB-SRG-04']],
   ['aksesori', ['HB-AKS-01', 'HB-AKS-02', 'HB-AKS-03', 'HB-AKS-04']],
 ])

@@ -1,109 +1,11 @@
-import { productionOrigin, pageData, pageQuery, robots, descriptions } from './publicPage'
+import { productionOrigin, pageData, pageQuery, robots } from './publicPage'
+import { encode, json, meta } from './seo'
 import { renderToString } from 'react-dom/server.edge'
 import api from './index'
 import { Home } from '../src/Home'
-import {
-  articleIllustration,
-  pages,
-  contact,
-  resolvePage,
-  empty,
-  photo,
-  type Store,
-  type PageProps,
-} from '../src/model'
+import { pages, resolvePage, empty, type Store } from '../src/model'
 type Env = Parameters<typeof api.fetch>[1] & {
   FORM_LIMIT?: { limit: (opts: { key: string }) => Promise<{ success: boolean }> }
-}
-const encode = (s: string) =>
-  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
-const json = (data: unknown) => JSON.stringify(data).replaceAll('<', '\\u003c')
-function meta(props: PageProps) {
-  const { path, data, origin } = props,
-    { title, product, article, group, missing } = resolvePage(data, path)
-  const { phone, address } = contact(data),
-    canonical = origin + path
-  const desc = (
-    product?.description ||
-    article?.seoDescription ||
-    article?.body.replace(/!?\[([^\]]+)\]\([^)]+\)/g, '$1') ||
-    (path === '/' && data.settings.seo) ||
-    descriptions[path] ||
-    title + ' · Seragam dan aksesori batik di Hans Batik Banyumas, Sokaraja.'
-  ).slice(0, 160)
-  const art = article && articleIllustration(article)
-  const pic = art
-    ? origin + art.src
-    : path === '/tentang'
-      ? photo(data.gallery?.[0]?.pic) || origin + '/ilustrasi/tentang.webp'
-      : photo(product?.images[0] || article?.pic || data.settings.hero) || origin + '/logo.webp'
-  const crumbs = ['/', ...(group ? [group] : []), path]
-  const schema: unknown[] = []
-  if (path === '/')
-    schema.push({
-      '@type': 'LocalBusiness',
-      name: 'Hans Batik',
-      url: canonical,
-      address,
-      telephone: '+' + phone,
-      image: pic,
-    })
-  else if (!missing)
-    schema.push({
-      '@type': 'BreadcrumbList',
-      itemListElement: crumbs.map((item, i) => ({
-        '@type': 'ListItem',
-        position: i + 1,
-        name: i === 0 ? 'Beranda' : item === path ? title : pages[item],
-        item: origin + item,
-      })),
-    })
-  if (article)
-    schema.push({
-      '@type': 'Article',
-      headline: title,
-      datePublished: article.date,
-      url: canonical,
-      ...(article.pic || art ? { image: pic } : {}),
-    })
-  const firstPrice = product?.variants[0]?.price ?? product?.price
-  if (product)
-    schema.push({
-      '@type': 'Product',
-      name: title,
-      sku: product.code,
-      description: product.description || undefined,
-      ...(product.images.length ? { image: pic } : {}),
-      ...(product.price_mode === 'fixed' && firstPrice != null
-        ? { offers: { '@type': 'Offer', price: firstPrice, priceCurrency: 'IDR', url: canonical } }
-        : {}),
-    })
-  const full = encode(
-    article?.seoTitle ||
-      (path === '/' && data.settings.seoTitle) ||
-      (path === '/tentang' ? title : title + ' · Hans Batik'),
-  )
-  return (
-    '<title>' +
-    full +
-    '</title><meta name="description" content="' +
-    encode(desc) +
-    '"><link rel="canonical" href="' +
-    encode(canonical) +
-    '"><meta property="og:title" content="' +
-    full +
-    '"><meta property="og:description" content="' +
-    encode(desc) +
-    '"><meta property="og:locale" content="id_ID"><meta property="og:type" content="' +
-    (article ? 'article' : 'website') +
-    '"><meta property="og:url" content="' +
-    encode(canonical) +
-    '"><meta property="og:image" content="' +
-    encode(pic) +
-    '"><script type="application/ld+json">' +
-    json({ '@context': 'https://schema.org', '@graph': schema }) +
-    '</script>'
-  )
 }
 async function rpc(env: Env, name: string, body: object) {
   if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) throw Error('Missing config')
@@ -222,10 +124,13 @@ export default {
       today: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
     }
     const { missing } = resolvePage(data, path)
-    const indexable = live && !missing && !offline && !url.search
+    const indexable = live && !missing && !offline && !query
     const body = renderToString(<Home {...props} />)
     const html = (await base.text())
-      .replace('noindex,nofollow', indexable ? 'index,follow' : 'noindex,nofollow')
+      .replace(
+        'noindex,nofollow',
+        indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow',
+      )
       .replace(/<title>.*?<\/title>/, () => meta(props))
       .replace('<!--app-->', () => body)
       .replace(
@@ -236,7 +141,10 @@ export default {
     for (const key of ['etag', 'content-length', 'content-encoding', 'last-modified'])
       headers.delete(key)
     headers.set('cache-control', 'no-store')
-    headers.set('x-robots-tag', indexable ? 'index, follow' : 'noindex, nofollow')
+    headers.set(
+      'x-robots-tag',
+      indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
+    )
     return new Response(request.method === 'HEAD' ? null : html, {
       headers,
       status: offline && /^\/(produk|blog)\//.test(path) ? 503 : missing ? 404 : 200,
