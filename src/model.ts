@@ -268,3 +268,20 @@ export function articleExcerpt(body: string) {
         .replace(/\s+\S*$/, '')
         .replace(/[,.:]+$/, '') + '…'
 }
+
+export const faqTopics = ['Belanja', 'Seragam', 'Aksesori', 'Workshop', 'Pesanan', 'Umum'] as const
+export type FaqTopic = (typeof faqTopics)[number]
+// The existing FAQ field carries a topic prefix. Untagged entries stay readable.
+export function unpackQuestion(question: string) {
+  const topic = faqTopics.find((label) => question.startsWith('[' + label + '] '))
+  return { topic: topic ?? 'Umum', question: topic ? question.slice(topic.length + 3) : question }
+}
+export function findQuestions(faqs: Store['faqs'], topic: string, search: string) {
+  const words = search.trim().toLowerCase().split(/\s+/)
+  return faqs
+    .map(({ question, answer }) => ({ ...unpackQuestion(question), answer }))
+    .filter((item) => {
+      const all = [item.topic, item.question, item.answer].join(' ').toLowerCase()
+      return (!topic || item.topic === topic) && words.every((word) => all.includes(word))
+    })
+}

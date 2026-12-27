@@ -1,3 +1,4 @@
+import { FAQ, OrderGuide } from './Help'
 import { Portfolio } from './Portfolio'
 import { Story } from './Story'
 import { useState, useEffect } from 'react'
@@ -122,50 +123,6 @@ function Articles({ items }: { items: Article[] }) {
             Baca artikel <ArrowUpRight size={16} />
           </span>
         </a>
-      ))}
-    </div>
-  )
-}
-function FAQ({ data, workshop = false }: { data: Store; workshop?: boolean }) {
-  const questions = [
-    ...(workshop
-      ? [
-          {
-            question: 'Bagaimana memilih kegiatan untuk outing class sekolah?',
-            answer:
-              'Jika masih ragu, pilih “Diskusikan dengan admin” pada formulir. Sertakan usia peserta, jumlah pendamping, dan tujuan pembelajaran agar kami bisa membantu memilih kegiatan.',
-          },
-          {
-            question: 'Berapa biaya dan durasi kegiatan?',
-            answer:
-              'Ketuk “Hubungi kami” pada kegiatan yang Anda minati. Sebutkan jumlah peserta dan tanggal rencana kunjungan untuk menanyakan harga, durasi, kapasitas, serta perlengkapan yang perlu dibawa.',
-          },
-        ]
-      : [
-          {
-            question: 'Bagaimana cara mengecek ketersediaan?',
-            answer:
-              'Buka katalog, pilih produk dan variannya, lalu gunakan tombol WhatsApp untuk menanyakan stok kepada kami.',
-          },
-          {
-            question: 'Bagaimana meminta penawaran seragam?',
-            answer:
-              'Isi formulir Seragam dengan jumlah kebutuhan. Anda juga bisa menyertakan pilihan bahan dan tenggat.',
-          },
-        ]),
-    {
-      question: 'Apakah tanggal workshop langsung terpesan?',
-      answer: 'Tanggal baru pasti setelah admin memeriksa ketersediaan dan memberikan konfirmasi.',
-    },
-    ...data.faqs,
-  ]
-  return (
-    <div className="faq">
-      {questions.map(({ question, answer }, i) => (
-        <details key={i}>
-          <summary>{question}</summary>
-          <p>{answer}</p>
-        </details>
       ))}
     </div>
   )
@@ -372,20 +329,6 @@ const notes: Record<string, string[][]> = {
       'Formulir mencatat permintaan awal. Rincian pemesanan, waktu produksi, pengiriman, dan jadwal kunjungan perlu disepakati bersama admin. Situs ini tidak menerima pembayaran.',
     ],
   ],
-  '/panduan': [
-    [
-      '01  Pilih koleksi',
-      'Cari nama atau motif di katalog dan buka detail produk. Periksa foto dan pilih varian jika tersedia.',
-    ],
-    [
-      '02  Ceritakan kebutuhan',
-      'Ketuk Tanya via WhatsApp untuk meninjau draf berisi nama dan kode produk. Untuk seragam atau aksesori, isi formulir penawaran.',
-    ],
-    [
-      '03  Periksa kembali',
-      'Pastikan stok, ukuran, harga, jumlah, jadwal, dan cara penerimaan sudah sesuai sebelum menyetujui pesanan dengan admin.',
-    ],
-  ],
 }
 function About({ data }: { data: Store }) {
   const cover = data.gallery?.[0]?.pic
@@ -502,6 +445,7 @@ function Content(props: PageProps) {
       </>
     )
   if (path === '/portofolio') return <Portfolio data={data} />
+  if (path === '/panduan') return <OrderGuide data={data} query={query} />
   if (path === '/faq') return <FAQ data={data} />
   if (path === '/tentang') return <About data={data} />
   const service = services.find((x) => x.slug === path)
@@ -518,7 +462,7 @@ function Content(props: PageProps) {
         <Inquiry {...props} />
         <Portfolio data={data} kind="workshop" />
         <h2>Pertanyaan umum</h2>
-        <FAQ data={data} workshop />
+        <FAQ data={data} service="Workshop" />
       </>
     )
   if (service)
@@ -564,7 +508,7 @@ function Content(props: PageProps) {
         <Portfolio data={data} kind={path.slice(1)} />
         <Inquiry {...props} />
         <h2>Pertanyaan umum</h2>
-        <FAQ data={data} />
+        <FAQ data={data} service={path === '/seragam' ? 'Seragam' : 'Aksesori'} />
       </>
     )
   if (article) {

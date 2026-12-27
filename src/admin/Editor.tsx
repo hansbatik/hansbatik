@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react'
 import { ArrowLeft, Plus, Check, Save, Trash2, Eye } from 'lucide-react'
 import { Story } from '../Story'
-import { photo, aboutPhotoTitle } from '../model'
+import { photo, aboutPhotoTitle, faqTopics } from '../model'
 import {
   names,
   fields,
@@ -489,6 +489,16 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           {fields[type] && (
             <section>
               {type === 'media' && <Thumbnail row={row} />}
+              {type === 'faqs' && (
+                <label>
+                  Topik FAQ
+                  <select value={item.topic} onChange={(e) => update({ topic: e.target.value })}>
+                    {faqTopics.map((topic) => (
+                      <option key={topic}>{topic}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div className="pair">
                 {fields[type]
                   .filter((k) => k !== 'public_price' || item.price_mode !== 'contact')

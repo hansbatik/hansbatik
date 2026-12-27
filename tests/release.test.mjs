@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   empty,
+  findQuestions,
+  unpackQuestion,
   historyEntries,
   articleIllustration,
   articleExcerpt,
@@ -232,4 +234,34 @@ test('article covers prefer uploaded photos and excerpts end at a word boundary'
   assert.equal(articleIllustration({ slug: 'unrelated' }), undefined)
   assert.equal(articleExcerpt('Pilih **batik**.\n\n## Detail'), 'Pilih batik.')
   assert.ok(articleExcerpt('kain batik '.repeat(14)).endsWith('batik kain…'))
+})
+
+import { initial, prepare } from '../src/admin/data.ts'
+test('FAQ topics survive editing and legacy questions are preserved', () => {
+  const row = { question: '[Workshop] Kapan?', answer: 'Hubungi admin.' }
+  const item = initial('faqs', row)
+  assert.equal(item.topic, 'Workshop')
+  assert.equal(item.question, 'Kapan?')
+  assert.equal(prepare('faqs', item).question, row.question)
+  assert.equal(prepare('faqs', { ...item, topic: 'Seragam' }).question, '[Seragam] Kapan?')
+  assert.equal(prepare('faqs', { ...item, topic: 'Umum' }).question, 'Kapan?')
+  assert.deepEqual(unpackQuestion('Jam buka?'), { topic: 'Umum', question: 'Jam buka?' })
+  assert.throws(() => prepare('faqs', { ...item, question: ' ' }))
+})
+test('FAQ search covers both question and answer and service pages only load their own entries', () => {
+  const faqs = ['Seragam', 'Workshop', 'Aksesori', 'Pesanan'].map((t) => ({
+    question: '[' + t + '] Harga?',
+    answer: 'Tanya admin.',
+  }))
+  const data = { ...empty, faqs }
+  assert.equal(findQuestions(faqs, '', ' admin   HARGA ').length, 4)
+  assert.equal(findQuestions(faqs, 'Workshop', 'ADMIN')[0].question, 'Harga?')
+  assert.equal(findQuestions(faqs, 'Workshop', 'tas').length, 0)
+  assert.equal(pageData(data, '/faq', '').faqs.length, 4)
+  for (const [i, url] of ['/seragam', '/workshop', '/aksesori'].entries())
+    assert.deepEqual(pageData(data, url, '').faqs, [faqs[i]])
+  assert.equal(
+    pageQuery(new URL('https://example.org/panduan?layanan=workshop&name=test')),
+    'layanan=workshop',
+  )
 })

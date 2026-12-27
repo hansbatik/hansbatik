@@ -26,6 +26,7 @@ Buka [halaman masuk](https://hansbatik.hansbatikbanyumas.workers.dev/admin/login
 - Buat kategori artikel bila diperlukan. Di **Artikel**, tambahkan judul, slug, kategori, foto utama, produk terkait, judul SEO dan deskripsi. Ketik isi lalu gunakan tombol format untuk subjudul, tebal, miring, daftar dan tabel. Ganti tujuan tautan dengan jalur situs atau alamat HTTPS. Gunakan **Sisipkan gambar** setelah mengunggah foto. Periksa **Pratinjau artikel** sebelum menerbitkan.
 - Di **Pengaturan website**, pilih logo dan foto utama dari pustaka. Atur judul, kontak, jam buka, lokasi, media sosial, marketplace dan urutan bagian beranda. Gunakan format WhatsApp 628 tanpa tanda tambah atau spasi. Ketuk **Simpan perubahan**, lalu muat ulang situs dan periksa tujuan WhatsApp tanpa mengirim pesan.
 - Kelola paket suvenir, workshop, portofolio, galeri, FAQ dan testimoni pada masing-masing menu. Periksa izin publikasi. Menyembunyikan bagian dari beranda tetap dapat menyisakan konten di halaman lain. Tarik publikasi bila perlu.
+- Di menu FAQ, pilih topik untuk setiap pertanyaan. Seragam, Aksesori, dan Workshop juga muncul di halaman layanan masing-masing. Belanja, Pesanan, dan Umum muncul di halaman Pertanyaan Umum. Gunakan pratinjau situs setelah menerbitkan.
 
 ## Menangani permintaan
 

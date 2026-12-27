@@ -1,10 +1,10 @@
 .cms {
-  --edge: #e0e4eb;
-  --muted: #59657a;
-  --shadow: 0 2px 5px #162f4b05;
+  --edge: #e9dedd;
+  --muted: #675355;
+  --shadow: 0 2px 5px #3c0c1208;
   min-height: 100dvh;
-  background: #f5f6f8;
-  color: #112745;
+  background: #faf6f3;
+  color: #45272a;
   overflow-wrap: break-word;
   font:
     15px/1.55 Inter,
@@ -54,7 +54,7 @@
 }
 .cms button:hover,
 .cms a:hover {
-  background: #edf2f8;
+  background: #f9efeb;
   text-decoration: none;
 }
 .cms button:disabled {
@@ -72,7 +72,7 @@
   color: white;
 }
 .cms .solid:hover {
-  background: #204174;
+  background: var(--wine-hover);
 }
 .cms .sun {
   background: var(--gold);
@@ -82,7 +82,7 @@
   background: #ffb825;
 }
 .cms .light {
-  border-color: #d5dce6;
+  border-color: #e1d3cf;
   background: white;
 }
 .cms .danger,
@@ -93,7 +93,7 @@
   background: #fff0ef;
 }
 .cms .textBtn {
-  color: #1d4879;
+  color: var(--ink);
   padding-left: 4px;
 }
 .cms .brand {
@@ -107,7 +107,7 @@
 .cms input,
 .cms select,
 .cms textarea {
-  border-color: #cbd3df;
+  border-color: #d7c7bf;
   border-radius: 8px;
 }
 .cms textarea {
@@ -137,7 +137,7 @@
   margin: 4vh auto;
   max-width: 430px;
   background: white;
-  box-shadow: 0 15px 65px #0b24472b;
+  box-shadow: 0 15px 65px #560d1b2b;
   border-radius: 20px;
   padding: clamp(20px, 4vw, 40px);
 }
@@ -290,7 +290,7 @@
 }
 .cms .welcome {
   background:
-    linear-gradient(92deg, #0c234b 34%, #0c234bf2 47%, #0c234b22 96%),
+    linear-gradient(92deg, #821b27 34%, #821b27f2 47%, #821b2722 96%),
     url(/motif.svg) right 25%/540px auto;
   color: white;
   padding: clamp(24px, 3vw, 40px);
@@ -327,7 +327,7 @@
   padding: clamp(12px, 2vw, 23px);
 }
 .cms .stats button:hover {
-  border-color: #8799b6;
+  border-color: #a58282;
 }
 .cms .stats svg {
   color: #99542b;
@@ -368,9 +368,9 @@
   width: 42px;
   height: 42px;
   padding: 10px;
-  background: #f2f5fb;
+  background: #fbf2ed;
   border-radius: 50%;
-  color: #425677;
+  color: #654245;
 }
 .cms .headrow {
   margin-bottom: 18px;
@@ -449,10 +449,10 @@
   flex: none;
 }
 .cms .stub {
-  color: #49607d;
+  color: #654347;
   display: grid;
   place-items: center;
-  background: #f0f3f8;
+  background: #faf1ef;
 }
 .cms label .mini {
   margin-top: 10px;
@@ -472,7 +472,7 @@
 .cms .tick input {
   width: 21px;
   min-height: 21px;
-  accent-color: #10284c;
+  accent-color: var(--ink);
   margin: 0;
 }
 .cms .savebar {
@@ -482,7 +482,7 @@
   background: white;
   padding: 14px clamp(10px, 2vw, 20px) calc(14px + env(safe-area-inset-bottom));
   border: 1px solid var(--edge);
-  box-shadow: 0 -6px 23px #1023430c;
+  box-shadow: 0 -6px 23px #540e190c;
   border-radius: 12px;
 }
 .cms .savebar .tick {
@@ -523,7 +523,7 @@
 .cms .variant,
 .cms .uploader {
   padding: 14px;
-  background: #f6f7f9;
+  background: #faf7f4;
   border-radius: 10px;
 }
 .cms .uploader {
@@ -532,7 +532,7 @@
   gap: 12px;
 }
 .cms .formatting button {
-  background: #f3f5f8;
+  background: #faf5f2;
 }
 .cms .preview {
   margin-top: 18px;

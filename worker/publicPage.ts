@@ -2,6 +2,7 @@ import {
   aboutPhotoTitle,
   empty,
   inquiryKind,
+  unpackQuestion,
   resolvePage,
   type Store,
   type Product,
@@ -95,7 +96,7 @@ export function pageData(data: Store, path: string, query: string): Store {
       ...page,
       offers: data.offers.filter((o) => o.kind === kind),
       portfolio: portfolio().filter((p) => p.kind.toLowerCase() === category),
-      faqs: data.faqs,
+      faqs: data.faqs.filter((f) => unpackQuestion(f.question).topic.toLowerCase() === category),
       categories: products.length ? data.categories : [],
       products: products.filter((p, i) => i < 4 || p.code === requested).map(card),
     }
@@ -132,13 +133,15 @@ export function pageData(data: Store, path: string, query: string): Store {
 }
 export function pageQuery(url: URL) {
   const keys =
-    url.pathname === '/katalog'
-      ? ['q', 'kategori', 'min', 'max', 'status', 'teknik', 'urut']
-      : url.pathname === '/blog'
-        ? ['q', 'kategori']
-        : url.pathname === '/aksesori'
-          ? ['produk']
-          : []
+    url.pathname === '/panduan'
+      ? ['layanan']
+      : url.pathname === '/katalog'
+        ? ['q', 'kategori', 'min', 'max', 'status', 'teknik', 'urut']
+        : url.pathname === '/blog'
+          ? ['q', 'kategori']
+          : url.pathname === '/aksesori'
+            ? ['produk']
+            : []
   const allowed = new URLSearchParams()
   for (const key of keys) {
     const value = url.searchParams.get(key)
@@ -165,9 +168,9 @@ export const descriptions: Record<string, string> = {
   '/blog':
     'Cari inspirasi seputar motif, perawatan batik, kegiatan membatik, dan pemesanan seragam dari Hans Batik Banyumas.',
   '/faq':
-    'Temukan jawaban atas pertanyaan tentang pemesanan batik, pilihan produk dan kunjungan ke Hans Batik.',
+    'Cari informasi harga, stok, ukuran seragam, hampers, ongkir, pembayaran, dan jadwal workshop atau outing class di Hans Batik.',
   '/panduan':
-    'Pelajari cara memesan seragam dan aksesori batik serta mengajukan reservasi kegiatan bersama Hans Batik.',
+    'Ikuti langkah belanja satuan, minta penawaran seragam atau aksesori, dan ajukan tanggal outing class. Gunakan contoh pesan WhatsApp untuk menghubungi Hans Batik.',
   '/privasi':
     'Pelajari penggunaan data kontak dan permintaan yang Anda kirimkan ke Hans Batik melalui website.',
   '/ketentuan':

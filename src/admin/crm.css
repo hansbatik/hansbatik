@@ -17,8 +17,8 @@
   padding: 9px 13px;
 }
 .cms .crm .sub button[aria-pressed='true'] {
-  background: #10284c;
-  border-color: #10284c;
+  background: var(--ink);
+  border-color: var(--ink);
   color: white;
 }
 .cms .crm .sub button:hover {
@@ -48,7 +48,7 @@
   letter-spacing: -0.035em;
 }
 .crm .metrics div:last-child {
-  background: #112c55;
+  background: var(--ink);
   color: white;
 }
 .crm .metrics div:last-child small {
@@ -80,8 +80,8 @@
   place-items: center;
   width: 25px;
   height: 25px;
-  background: #edf2fa;
-  color: #19335a;
+  background: #fcf0ed;
+  color: var(--ink);
   border-radius: 8px;
 }
 .crm .priority.A {

@@ -1,3 +1,4 @@
+import { unpackQuestion } from '../model.ts'
 import type { Photo } from '../model'
 export type Row = Record<string, any>
 export type Snapshot = {
@@ -198,6 +199,7 @@ export function initial(type: string, row?: Row): Row {
   }
   for (const f of fields[type] || [])
     if (item[f] === undefined) item[f] = f.endsWith('_id') ? null : ''
+  if (type === 'faqs') Object.assign(item, unpackQuestion(item.question))
   return item
 }
 export const requests = ['quotation_requests', 'workshop_requests', 'contact_requests']
@@ -215,6 +217,11 @@ export const publishable = [
 export function prepare(type: string, row: Row) {
   if (requests.includes(type)) return { id: row.id, version: row.version, status: row.status }
   const item = structuredClone(row)
+  if (type === 'faqs' && item.topic) {
+    if (!item.question.trim() || !item.answer.trim()) throw Error('Lengkapi pertanyaan dan jawaban.')
+    item.question = (item.topic === 'Umum' ? '' : '[' + item.topic + '] ') + item.question.trim()
+    delete item.topic
+  }
   if (type === 'products') {
     if (!item.category_id) throw Error('Pilih kategori terlebih dahulu.')
     if (item.price_mode === 'contact') item.public_price = null
