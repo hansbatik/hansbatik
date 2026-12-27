@@ -1,3 +1,4 @@
+import { buyingTips, mixed, overview, catalogOptions } from './collection'
 import { useRef, useState, useEffect } from 'react'
 import {
   ArrowUpRight,
@@ -216,15 +217,15 @@ export function Grid({
 }
 export function Catalog(props: PageProps) {
   const { data, query } = props,
-    params = new URLSearchParams(query)
+    { params, techniques, statuses, priced } = catalogOptions(data.products, query)
   const val = (s: string) => params.get(s) || ''
   const [limit, setLimit] = useState(12)
-  const items = matchProducts(data.products, params)
+  const matched = matchProducts(data.products, params)
+  const items = val('urut')
+    ? matched
+    : [...mixed(matched.filter((p) => p.featured)), ...mixed(matched.filter((p) => !p.featured))]
   // Category already has a visible tab. Keep the products in view on small screens.
   const filters = ['teknik', 'min', 'max', 'status', 'urut'].some((k) => val(k))
-  const unique = (v: unknown[]) => [
-    ...new Set(v.filter((x): x is string => typeof x === 'string' && !!x)),
-  ]
   return (
     <>
       <nav className="catalog-switch" aria-label="Kategori produk">
@@ -260,52 +261,47 @@ export function Catalog(props: PageProps) {
         <details open={filters}>
           <summary>
             <SlidersHorizontal size={18} />
-            Filter & urutkan
+            {priced || techniques.length || statuses.length ? 'Filter & urutkan' : 'Urutkan produk'}
           </summary>
           <div className="fields">
-            <label>
-              Kategori
-              <select name="kategori" defaultValue={val('kategori')}>
-                <option value="">Semua kategori</option>
-                {data.categories.map((c) => (
-                  <option value={c.slug} key={c.slug}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Teknik
-              <select name="teknik" defaultValue={val('teknik')}>
-                <option value="">Semua teknik</option>
-                {unique(data.products.map((p) => p.details.teknik)).map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Ketersediaan
-              <select name="status" defaultValue={val('status')}>
-                <option value="">Semua status</option>
-                {unique(data.products.map((p) => p.availability)).map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            {['min', 'max'].map((k, i) => (
-              <label key={k}>
-                Harga {i ? 'maksimum' : 'minimum'} (Rp)
-                <input type="number" min="0" name={k} defaultValue={val(k)} />
+            {val('kategori') && <input type="hidden" name="kategori" value={val('kategori')} />}
+            {techniques.length > 0 && (
+              <label>
+                Teknik
+                <select name="teknik" defaultValue={val('teknik')}>
+                  <option value="">Semua teknik</option>
+                  {techniques.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
               </label>
-            ))}
+            )}
+            {statuses.length > 0 && (
+              <label>
+                Ketersediaan
+                <select name="status" defaultValue={val('status')}>
+                  <option value="">Semua status</option>
+                  {statuses.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {priced &&
+              ['min', 'max'].map((k, i) => (
+                <label key={k}>
+                  Harga {i ? 'maksimum' : 'minimum'} (Rp)
+                  <input type="number" min="0" name={k} defaultValue={val(k)} />
+                </label>
+              ))}
             <label>
               Urutkan
               <select name="urut" defaultValue={val('urut')}>
                 <option value="">Rekomendasi</option>
                 <option value="terbaru">Terbaru</option>
                 <option value="nama">Nama A–Z</option>
-                <option value="murah">Harga terendah</option>
-                <option value="mahal">Harga tertinggi</option>
+                {priced && <option value="murah">Harga terendah</option>}
+                {priced && <option value="mahal">Harga tertinggi</option>}
               </select>
             </label>
           </div>
@@ -317,7 +313,16 @@ export function Catalog(props: PageProps) {
       </form>
       {items.length ? (
         <>
-          <p role="status">{items.length} produk</p>
+          <div className="catalog-count">
+            <p role="status">
+              {items.length} produk{val('q') && <> untuk “{val('q')}”</>}
+            </p>
+            {(val('q') || filters) && (
+              <a className="more" href="/katalog">
+                Tampilkan semua
+              </a>
+            )}
+          </div>
           <Grid {...props} items={items.slice(0, limit)} />
           {limit < items.length && (
             <button className="btn" onClick={() => setLimit(limit + 12)}>
@@ -334,6 +339,14 @@ export function Catalog(props: PageProps) {
                 ? 'Belum ada hasil yang cocok'
                 : 'Sedang mencari batik tertentu?'}
           </h2>
+          {data.products.length > 0 && (
+            <>
+              <p>Coba satu kata seperti “Lurik” atau “tas”, atau lihat semua kategori.</p>
+              <a className="more" href="/katalog">
+                Lihat seluruh katalog <ArrowUpRight size={16} />
+              </a>
+            </>
+          )}
           <p>Kirim kebutuhan Anda agar kami bisa membantu memilih motif dan mengecek ketersediaan.</p>
           <a
             className="btn gold"
@@ -469,9 +482,10 @@ export function ProductPage(props: PageProps & { product: Product }) {
             {knownCategory(p) && (
               <a
                 href={
-                  p.category === 'aksesori'
-                    ? '/aksesori?produk=' + encodeURIComponent(p.code) + '#formulir'
-                    : '/seragam#formulir'
+                  '/' +
+                  p.category +
+                  (overview(p) ? '' : '?produk=' + encodeURIComponent(p.code)) +
+                  '#formulir'
                 }
                 className="btn outline"
               >
@@ -481,6 +495,24 @@ export function ProductPage(props: PageProps & { product: Product }) {
             <Share url={origin + path} title={p.name} />
           </div>
           {!images.length && <p className="offer-info">{p.description}</p>}
+          {overview(p) && (
+            <a className="more" href={'/katalog?kategori=' + p.category}>
+              Lihat koleksi {p.category} <ArrowUpRight size={16} />
+            </a>
+          )}
+          {buyingTips[p.code] && (
+            <div className="buying-tip">
+              <h3>Sebelum memesan</h3>
+              <p>{buyingTips[p.code]}</p>
+              <a
+                className="more"
+                href={p.category === 'seragam' ? '/seragam#ukuran' : '/panduan?layanan=aksesori'}
+              >
+                {p.category === 'seragam' ? 'Panduan ukuran tim' : 'Panduan memesan aksesori'}{' '}
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
+          )}
         </div>
       </div>
       {data.articles.length > 0 && (

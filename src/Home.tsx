@@ -1,3 +1,5 @@
+import { WhyHans, UniformIntro, UniformGuide } from './Services'
+import { latestSelection } from './collection'
 import { Policy } from './Policy'
 import { FAQ, OrderGuide } from './Help'
 import { Portfolio } from './Portfolio'
@@ -37,11 +39,6 @@ const services = [
     title: 'Seragam batik',
     intro:
       'Mulai dari jumlah pemakai, warna identitas, dan waktu pemakaian. Diskusikan kain, teknik, motif, serta minimum pemesanan dengan kami.',
-    steps: [
-      'Sampaikan kebutuhan tim dan tenggat.',
-      'Tinjau pilihan bahan, motif, dan ukuran bersama admin.',
-      'Sepakati desain, harga, jumlah, dan jadwal sebelum produksi.',
-    ],
   },
   {
     slug: '/aksesori',
@@ -131,6 +128,7 @@ function Articles({ items }: { items: Article[] }) {
 function Front(props: PageProps) {
   const { data } = props,
     s = data.settings,
+    latest = latestSelection(data.products),
     featured = data.products.filter((p) => p.featured).slice(0, 4)
   const parts: Record<string, React.ReactNode> = {
     kategori: (
@@ -175,37 +173,44 @@ function Front(props: PageProps) {
     ),
     terbaru: data.products.some((p) => p.images.length || productTile(p)) && (
       <>
-        <h2>Koleksi terbaru</h2>
-        <Grid
-          {...props}
-          items={[...data.products]
-            .sort((a, b) => b.created_at.localeCompare(a.created_at))
-            .slice(0, 4)}
-        />
-        <a className="more" href="/katalog">
-          Lihat seluruh katalog <ArrowUpRight />
-        </a>
+        <div className="collection-heading">
+          <div>
+            <div className="tag">Koleksi terbaru</div>
+            <h2>Pilihan untuk Anda dan tim</h2>
+          </div>
+          <a className="more" href="/katalog">
+            Lihat seluruh katalog <ArrowUpRight size={18} />
+          </a>
+        </div>
+        <Grid {...props} items={latest} />
       </>
     ),
     layanan: (
-      <>
-        <div className="tag">Layanan Hans Batik</div>
-        <h2>Untuk tim, acara, dan kunjungan</h2>
-        <Services />
-      </>
-    ),
-    keunggulan: (
-      <div className="note">
-        <h2>Memilih batik bersama</h2>
-        <p>
-          Bandingkan motif untuk diri sendiri, diskusikan seragam satu tim, atau datang langsung ke
-          toko di Sokaraja.
-        </p>
-        <a href="/panduan" className="more">
-          Panduan pemesanan <ArrowUpRight size={17} />
-        </a>
+      <div className="home-workshop">
+        <div>
+          <div className="tag">Workshop &amp; outing class</div>
+          <h2>Satu kelas, beragam karya</h2>
+          <p>
+            Dari titik pertama di kain hingga sapuan warna di gerabah dan tampah. Pilih kegiatan
+            kreatif untuk sekolah, keluarga, atau komunitas di Sokaraja.
+          </p>
+          <a className="more" href="/workshop">
+            Jelajahi kegiatan <ArrowUpRight size={17} />
+          </a>
+        </div>
+        <div className="craft-strip">
+          <img
+            src="/ilustrasi/workshop.webp"
+            alt="Ilustrasi kain batik, gerabah, dan tampah lukis"
+            width="1620"
+            height="540"
+            loading="lazy"
+          />
+          <span className="art-caption">Ilustrasi</span>
+        </div>
       </div>
     ),
+    keunggulan: <WhyHans />,
     portofolio: data.portfolio.length > 0 && <Portfolio data={data} preview />,
     testimoni: data.reviews.length > 0 && (
       <>
@@ -239,13 +244,20 @@ function Front(props: PageProps) {
     ),
     lokasi: <Location data={data} />,
     penutup: (
-      <div className="actions">
-        <a className="btn" href="/katalog">
-          Lihat Katalog
-        </a>
-        <a className="btn gold" href={contact(data).wa}>
-          Konsultasi WhatsApp
-        </a>
+      <div className="closing">
+        <h2>Sudah punya motif incaran?</h2>
+        <p>
+          Kirim kode produk atau ceritakan kebutuhan Anda. Kami bantu mencocokkan motif, ukuran, dan
+          jumlah pesanan.
+        </p>
+        <div className="actions">
+          <a className="btn" href="/katalog">
+            Lihat Katalog
+          </a>
+          <a className="btn gold" href={contact(data).wa}>
+            Konsultasi WhatsApp
+          </a>
+        </div>
       </div>
     ),
   }
@@ -275,17 +287,17 @@ function Front(props: PageProps) {
         <div className="wrap">
           <div className="copy">
             <div className="tag">
-              Hans Batik <em>/</em> Indonesia
+              Hans Batik <em>/</em> Sejak 2010
             </div>
             <h1>{s.title || pages['/']}</h1>
             {s.subtitle && <p>{s.subtitle}</p>}
             <SearchBox />
             <div className="actions">
               <a className="btn" href="/katalog?kategori=aksesori">
-                Lihat Aksesori <ArrowUpRight size={18} />
+                Lihat aksesori <ArrowUpRight size={18} />
               </a>
               <a className="btn outline" href="/seragam">
-                Pesan Seragam <ArrowUpRight size={18} />
+                Pesan seragam <ArrowUpRight size={18} />
               </a>
               <a href={contact(data).wa} className="btn gold mobile">
                 <MessageCircle />
@@ -430,10 +442,15 @@ function Content(props: PageProps) {
       <>
         <div className="workshop-intro">
           <p>{s.workshop || service.intro}</p>
-          <a className="more" href={contact(data).maps}>
-            <MapPin size={17} />
-            Lokasi kegiatan
-          </a>
+          <div className="actions">
+            <a href="#formulir" className="btn">
+              Ajukan kunjungan <ArrowUpRight size={16} />
+            </a>
+            <a className="more" href={contact(data).maps}>
+              <MapPin size={17} />
+              Lokasi kegiatan
+            </a>
+          </div>
         </div>
         <Inquiry {...props} />
         <Portfolio data={data} kind="workshop" />
@@ -444,15 +461,11 @@ function Content(props: PageProps) {
   if (service)
     return (
       <>
-        <div className="split intro">
-          <p>{(path === '/seragam' ? s.uniform : s.souvenir) || service.intro}</p>
-          {service.steps ? (
-            <ol>
-              {service.steps.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ol>
-          ) : (
+        {path === '/seragam' ? (
+          <UniformIntro data={data} intro={s.uniform || service.intro} />
+        ) : (
+          <div className="split intro">
+            <p>{s.souvenir || service.intro}</p>
             <div className="actions">
               <a className="btn" href="#formulir">
                 Minta penawaran
@@ -461,26 +474,20 @@ function Content(props: PageProps) {
                 Lihat katalog <ArrowUpRight size={17} />
               </a>
             </div>
-          )}
-        </div>
-        {path === '/seragam' && (
-          <div className="actions uniform-actions">
-            <a href="#formulir" className="btn">
-              Minta penawaran <ArrowUpRight size={17} />
-            </a>
-            <a
-              className="more"
-              href={contact(data).chat(
-                'saya ingin berkonsultasi tentang seragam batik untuk tim. Boleh minta foto motif dan informasi pemesanan?',
-              )}
-            >
-              Konsultasi WhatsApp <MessageCircle size={17} />
-            </a>
           </div>
         )}
-        {(path === '/seragam' || path === '/aksesori') && (
-          <Grid {...props} items={data.products.slice(0, 4)} />
+        {data.products.length > 0 && (
+          <>
+            <div className="collection-heading">
+              <h2>{path === '/seragam' ? 'Pilihan seragam' : 'Pilihan aksesori'}</h2>
+              <a href={'/katalog?kategori=' + path.slice(1)} className="more">
+                Lihat semua <ArrowUpRight size={16} />
+              </a>
+            </div>
+            <Grid {...props} items={data.products.slice(0, 4)} />
+          </>
         )}
+        {path === '/seragam' && <UniformGuide data={data} />}
         <Portfolio data={data} kind={path.slice(1)} />
         <Inquiry {...props} />
         <h2>Pertanyaan umum</h2>

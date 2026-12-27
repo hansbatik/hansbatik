@@ -1,3 +1,4 @@
+import { VisitPlan } from './Services'
 import { useRef, useState, useEffect } from 'react'
 import { CheckCircle2, ArrowUpRight, ArrowDown, MessageCircle } from 'lucide-react'
 import {
@@ -54,7 +55,7 @@ function WorkshopCard({
           href={chat(
             'saya tertarik dengan kegiatan ' +
               offer.name +
-              '. Berapa harga per peserta dan berapa lama kegiatannya? Mohon info jadwal dan fasilitasnya juga.',
+              '. Mohon info harga per peserta, durasi, kapasitas, perlengkapan, dan jadwal yang tersedia.',
           )}
         >
           <MessageCircle size={17} />
@@ -82,20 +83,23 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
   const choices = work ? workshopChoices(data.offers) : data.offers.filter((o) => o.kind === kind)
   const requested = new URLSearchParams(query).get('produk')
   const item =
-    path === '/aksesori' && requested
-      ? data.products.find((p) => p.code === requested && p.category === 'aksesori')
+    (path === '/aksesori' || uniform) && requested
+      ? data.products.find((p) => p.code === requested && p.category === path.slice(1))
       : undefined
   const subject = item
     ? item.name + ' (' + item.code + ')'
     : path === '/aksesori'
       ? 'aksesori batik'
-      : kind
+      : uniform
+        ? 'seragam batik'
+        : kind
   const [choice, pick] = useState(''),
     [busy, setBusy] = useState(false),
     [error, warn] = useState(''),
     [done, finish] = useState(false)
   const [ready, setReady] = useState(false)
   useEffect(() => setReady(true), [])
+  const activity = choices.find((c) => c.id === choice)?.name
   const key = useRef(''),
     sent = useRef(false),
     panel = useRef<HTMLDivElement>(null)
@@ -192,18 +196,32 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
           <a
             className="more"
             href={contact(data).chat(
-              'saya ingin ' +
-                (message
-                  ? 'bertanya tentang Hans Batik'
-                  : work
-                    ? 'menanyakan workshop dan outing class'
-                    : 'meminta penawaran ' + subject) +
-                (choice ? ' untuk ' + choices.find((c) => c.id === choice)?.name : '') +
-                '.',
+              work
+                ? 'saya ingin merencanakan kunjungan untuk ' +
+                    (activity || 'workshop dan outing class') +
+                    '. Mohon informasi biaya per peserta, durasi, kapasitas, fasilitas, dan jadwalnya.'
+                : 'saya ingin ' +
+                    (message ? 'bertanya tentang Hans Batik' : 'meminta penawaran ' + subject) +
+                    (choice ? ' untuk ' + choices.find((c) => c.id === choice)?.name : '') +
+                    '.',
             )}
           >
             Konsultasi WhatsApp <ArrowUpRight size={17} />
           </a>
+          {work && <VisitPlan activity={activity} />}
+          {uniform && (
+            <div className="visit-plan">
+              <h3>Untuk penawaran instansi</h3>
+              <p>
+                Jika ukuran tim belum lengkap, gunakan perkiraan jumlah pemakai. Cantumkan tanggal
+                seragam akan dipakai dan kota tujuan agar waktu produksi dan pengiriman bisa
+                diperhitungkan.
+              </p>
+              <a href="#ukuran" className="more">
+                Cara mengukur seragam <ArrowUpRight size={16} />
+              </a>
+            </div>
+          )}
         </div>
         <div ref={panel} tabIndex={-1} id="formulir" className="panel" aria-label={title}>
           {done ? (
@@ -228,6 +246,13 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
             >
               <fieldset disabled={!ready || busy}>
                 <legend>Kolom bertanda * wajib diisi.</legend>
+                {item && (
+                  <p className="chosen-product">
+                    Pilihan dari katalog · <strong>{item.name}</strong>
+                    <br />
+                    Nama dan kode produk bisa diubah di Catatan.
+                  </p>
+                )}
                 {(work || choices.length > 0) && (
                   <label>
                     {work ? 'Kegiatan' : 'Paket'}
@@ -308,8 +333,10 @@ export function Inquiry({ path, data, today, offline, query }: PageProps) {
                     name="notes"
                     placeholder={
                       work
-                        ? 'Misalnya kelas 4 SD, usia 9–10 tahun, ingin berkunjung pagi hari.'
-                        : undefined
+                        ? 'Kelas 4 SD, 3 pendamping. Pilihan kedua hari Kamis pagi. Mohon info durasi dan fasilitas.'
+                        : uniform
+                          ? 'Model, warna, rekap ukuran, dan letak logo yang diinginkan.'
+                          : undefined
                     }
                     defaultValue={item ? 'Saya ingin meminta penawaran untuk ' + subject + '.' : ''}
                     maxLength={800}

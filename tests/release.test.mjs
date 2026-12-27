@@ -283,3 +283,67 @@ test('privacy and terms have stable jump links, contact drafts and page descript
     assert.ok(message && !/\d/.test(message))
   }
 })
+
+import { catalogOptions, collection, latestSelection, mixed } from '../src/collection.ts'
+const samples = ['aksesori', 'seragam'].flatMap((category) =>
+  Array.from({ length: 4 }, (_, i) => ({
+    slug: category + '-' + i,
+    code: category + i,
+    category,
+    price_mode: 'contact',
+    price: null,
+    images: [],
+    details: {},
+    created_at: '2026-12-' + (25 - i),
+  })),
+)
+const general = {
+  category: 'seragam',
+  code: 'HB-SRG',
+  slug: 'seragam-batik',
+  details: {},
+  images: [],
+  variants: [],
+  created_at: '2026-10-01',
+}
+
+test('collection links stay usable but do not duplicate category cards', () => {
+  const store = { ...empty, products: [general, ...samples] }
+  assert.deepEqual(collection([general]), [general])
+  assert.equal(pageData(store, '/katalog', '').products.length, 8)
+  assert.equal(pageData(store, '/produk/seragam-batik', '').products[0].code, 'HB-SRG')
+  assert.equal(pageData(store, '/seragam', '').products[0].code, 'seragam0')
+  assert.equal(mixed(samples).length, 8)
+  assert.deepEqual(
+    latestSelection(pageData(store, '/', '').products).map((p) => p.code),
+    ['seragam0', 'aksesori0', 'seragam1', 'aksesori1'],
+  )
+  assert.equal(latestSelection(samples.slice(0, 4)).length, 4)
+})
+test('unavailable filters do not hide contact-only products even via old links', () => {
+  const query = 'min=10&max=100&urut=mahal&kategori=seragam&teknik=cap&status=siap'
+  const options = catalogOptions(samples, query)
+  assert.equal(options.priced, false)
+  assert.equal(options.params.toString(), 'kategori=seragam')
+  assert.equal(matchProducts(samples, options.params).length, 4)
+  const listed = [
+    ...samples,
+    {
+      ...samples[4],
+      price: 50,
+      price_mode: 'fixed',
+      availability: 'siap',
+      details: { teknik: 'cap' },
+    },
+  ]
+  const active = catalogOptions(listed, query)
+  assert.equal(active.params.toString(), query)
+  assert.equal(matchProducts(listed, active.params).length, 1)
+})
+test('uniform quotes carry only an existing product reference for their category', () => {
+  const query = pageQuery(new URL('https://example.org/seragam?produk=seragam5&phone=no'))
+  assert.equal(query, 'produk=seragam5')
+  const store = { ...empty, products: [...samples, { ...samples[4], code: 'seragam5' }] }
+  assert.equal(pageData(store, '/seragam', query).products.at(-1).code, 'seragam5')
+  assert.equal(pageData(store, '/seragam', 'produk=aksesori1').products.length, 4)
+})

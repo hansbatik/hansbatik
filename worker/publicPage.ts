@@ -1,3 +1,4 @@
+import { collection, latestSelection } from '../src/collection.ts'
 import {
   aboutPhotoTitle,
   empty,
@@ -45,15 +46,14 @@ export function pageData(data: Store, path: string, query: string): Store {
   const page = { ...empty, settings }
   const portfolio = () =>
     data.portfolio.map((p) => (p.kind.toLowerCase() === 'suvenir' ? { ...p, kind: 'Aksesori' } : p))
+  const listed = collection(data.products)
   if (path === '/') {
-    const latest = [...data.products]
-      .sort((a, b) => b.created_at.localeCompare(a.created_at))
-      .slice(0, 4)
-    const featured = data.products.filter((p) => p.featured).slice(0, 4)
+    const latest = latestSelection(listed)
+    const featured = listed.filter((p) => p.featured).slice(0, 4)
     return {
       ...page,
       categories: data.categories,
-      products: data.products.filter((p) => latest.includes(p) || featured.includes(p)).map(card),
+      products: listed.filter((p) => latest.includes(p) || featured.includes(p)).map(card),
       gallery: data.gallery,
       portfolio: portfolio().slice(0, 3),
       reviews: data.reviews.slice(0, 3),
@@ -71,7 +71,7 @@ export function pageData(data: Store, path: string, query: string): Store {
     return {
       ...page,
       categories: data.categories,
-      products: data.products.map((p) => ({
+      products: listed.map((p) => ({
         ...card(p),
         ...(search ? { description: p.description } : {}),
         details: { teknik: p.details.teknik, motif: p.details.motif },
@@ -90,8 +90,7 @@ export function pageData(data: Store, path: string, query: string): Store {
     const category = path.slice(1)
     const kind = inquiryKind(path)
     const requested = new URLSearchParams(query).get('produk')
-    const products =
-      category === 'workshop' ? [] : data.products.filter((p) => p.category === category)
+    const products = category === 'workshop' ? [] : listed.filter((p) => p.category === category)
     return {
       ...page,
       offers: data.offers.filter((o) => o.kind === kind),
@@ -112,7 +111,7 @@ export function pageData(data: Store, path: string, query: string): Store {
         .map(preview),
       products: [
         product,
-        ...data.products
+        ...listed
           .filter((p) => p !== product && p.category === product.category)
           .slice(0, 4)
           .map(card),
@@ -139,7 +138,7 @@ export function pageQuery(url: URL) {
         ? ['q', 'kategori', 'min', 'max', 'status', 'teknik', 'urut']
         : url.pathname === '/blog'
           ? ['q', 'kategori']
-          : url.pathname === '/aksesori'
+          : url.pathname === '/aksesori' || url.pathname === '/seragam'
             ? ['produk']
             : []
   const allowed = new URLSearchParams()
