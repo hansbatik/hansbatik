@@ -84,3 +84,9 @@ Untuk katalog dan kegiatan, pilih foto yang cocok dengan produk atau kegiatan ma
 - Halaman **Jasa jahit**, **Batik custom** dan **Panduan ukuran** dapat dibagikan dari beranda. Keempat garis dalam panduan mengacu pada ukuran pakaian jadi. Berikan tabel resmi sesuai model melalui WhatsApp. Tautan WhatsApp hanya membuka draf.
 - Di **Testimoni**, masukkan kutipan asli dan, bila diizinkan, nama tampilan atau inisial dan foto yang benar. Unggah hanya foto yang sudah diizinkan untuk akses publik. Konfirmasikan izin atas seluruh materi sebelum menerbitkan. Periksa kembali izin setelah mengedit. Tiga ulasan terbit terbaru muncul di bagian **Cerita pelanggan** jika bagian testimoni aktif.
 - Untuk menarik ulasan, matikan publikasi dan simpan. Jika izin foto dicabut, lepas foto dari seluruh konten terkait lalu hapus dari pustaka dan periksa penyimpanan. Menarik ulasan saja tidak menghapus berkas publik.
+
+## Ulasan Google dan testimoni
+
+Tautan **Lihat semua ulasan Google** dan **Berikan ulasan di Google** tersedia di beranda dan Kontak. Keduanya membuka profil Hans Batik di Wiradadi melalui Google. Pengunjung mungkin perlu memilih tab Ulasan di Maps atau masuk ke akun Google untuk menulis. Tidak ada kunci API, sinkronisasi, atau salinan otomatis dari Google.
+
+Kartu di bawah tombol beranda hanya muncul bila ada testimoni terbit dengan izin. Pilih cerita yang membantu calon pelanggan memahami pilihan motif, proses pemesanan seragam atau pengalaman workshop. Minta pelanggan memberikan teks yang boleh diterbitkan ulang dan persetujuan terpisah untuk nama dan foto. Jangan menyalin foto profil Google, menambahkan bintang atau mengaitkan ulasan dengan foto portofolio tanpa izin. Untuk membagikan tautan umum, gunakan alamat halaman Kontak dengan akhiran `#ulasan`.

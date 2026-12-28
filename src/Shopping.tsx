@@ -1,9 +1,8 @@
 import {createContext, useContext, useEffect, useState, type ReactNode} from 'react'
 import {Heart,History,FileDown,MessageCircle,Trash2} from 'lucide-react'
-import {contact,resolvePage,photo,type Product,type PageProps} from './model'
+import {contact,resolvePage,type Product,type PageProps} from './model'
 import {overview} from './collection'
 import {parseList,nextList,storageKeys,type ListName} from './saved'
-import {readReview} from './reviews'
 
 const blank = {favorit:[] as string[],riwayat:[] as string[]}
 const Saved = createContext({...blank,ready:false, disabled:false, change:(_key:ListName,_slug?:string)=>{}})
@@ -79,11 +78,4 @@ export function FloatingChat({data,path,origin}:PageProps){
  const subject=product?product.name+' ('+product.code+')':missing||path==='/'?'koleksi dan layanan Hans Batik':title
  const message='saya ingin bertanya tentang '+subject+'.'+(missing?'':' '+origin+path)
  return <a className="float-chat" href={contact(data).chat(message)} aria-label="Konsultasi via WhatsApp" title="Konsultasi via WhatsApp"><MessageCircle size={23}/><span>WhatsApp</span></a>
-}
-export function Reviews({reviews}:{reviews:string[]}){
- return <><h2>Cerita pelanggan</h2><div className="customer-notes">{reviews.slice(0,3).map((raw,i)=>{
- const {body,byline,path}=readReview(raw)
- return <figure key={i}><blockquote>{body}</blockquote>
- {(byline||path)&&<figcaption>{path&&<img src={photo({path,alt:''})} alt="" loading="lazy" width="56" height="56" onError={e=>{e.currentTarget.hidden=true}}/>}{byline||'Pelanggan Hans Batik'}</figcaption>}</figure>
- })}</div></>
 }

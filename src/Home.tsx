@@ -1,4 +1,5 @@
-import {Shopping,FloatingChat,Reviews} from './Shopping'
+import { Shopping, FloatingChat } from './Shopping'
+import { Reviews } from './CustomerReviews'
 import {Tailoring,SizeGuide,TailorLinks} from './Tailoring'
 import { Channels } from './SocialLinks'
 import { WhyHans, UniformIntro, UniformGuide } from './Services'
@@ -217,7 +218,7 @@ function Front(props: PageProps) {
     </>),
     keunggulan: <WhyHans />,
     portofolio: data.portfolio.length > 0 && <Portfolio data={data} preview />,
-    testimoni: data.reviews.length > 0 && <Reviews reviews={data.reviews}/>,
+    testimoni: <Reviews reviews={data.reviews} />,
     artikel: data.articles.length > 0 && (
       <>
         <h2>Inspirasi terbaru</h2>
@@ -433,6 +434,7 @@ function Content(props: PageProps) {
       <>
         <Location data={data} />
         <Channels data={data} />
+        <Reviews />
         <Inquiry {...props} />
       </>
     )
@@ -706,6 +708,7 @@ export function Home(props: PageProps) {
                 {l}
               </a>
             ))}
+            <a href="/kontak#ulasan">Ulasan pelanggan</a>
             <a href={maps}>Lokasi toko</a>
           </div>
           <div>

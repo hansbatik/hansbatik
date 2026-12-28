@@ -41,3 +41,15 @@ assert.equal(result.missing,0)
 const pdf=await PDFDocument.load(await result.blob.arrayBuffer())
 assert.equal(pdf.getPageCount(),2)
 console.log('Storefront checks passed: 8 routes, 8 illustration images, 2 PDF pages')
+
+// The two Google destinations are available even before a testimonial is approved.
+fixture.reviews = []
+for (const path of ['/', '/kontak']) {
+  const html = await (await worker.fetch(new Request(origin + path), env)).text()
+  assert.match(html, /id="ulasan"/)
+  assert.doesNotMatch(html, /class="customer-notes"/)
+  assert.match(html, /https:\/\/www.google.com\/maps\/place\/Hans\+Batik\/data=[^"]+!9m1!1b1\?hl=id"/)
+  assert.match(html, /https:\/\/search.google.com\/local\/writereview\?placeid=ChIJtzhzwhBcZS4Rn4PPLabTX_0"/)
+  assert.doesNotMatch(html, /<(script|iframe|img)[^>]+src="https:\/\/[^"]*google\.com/)
+}
+console.log('Review links passed on home and contact without testimonials')
