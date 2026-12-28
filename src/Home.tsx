@@ -218,7 +218,7 @@ function Front(props: PageProps) {
     </>),
     keunggulan: <WhyHans />,
     portofolio: data.portfolio.length > 0 && <Portfolio data={data} preview />,
-    testimoni: <Reviews reviews={data.reviews} />,
+    testimoni: <Reviews reviews={data.reviews} overall={props.rating} />,
     artikel: data.articles.length > 0 && (
       <>
         <h2>Inspirasi terbaru</h2>

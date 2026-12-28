@@ -92,3 +92,12 @@ Tautan **Lihat semua ulasan Google** dan **Berikan ulasan di Google** tersedia d
 Jika belum ada testimoni terbit, beranda menautkan tiga ulasan pilihan di Google Maps berdasarkan topik, tanpa menyalin kutipan, nama, atau foto. Saat ada testimoni terbit dengan izin, kartu dari admin menggantikan tautan pilihan tersebut. Pilih cerita yang membantu calon pelanggan memahami pilihan motif, proses pemesanan seragam atau pengalaman workshop. Minta pelanggan memberikan teks yang boleh diterbitkan ulang dan persetujuan terpisah untuk nama dan foto. Jangan menyalin foto profil Google, menambahkan bintang atau mengaitkan ulasan dengan foto portofolio tanpa izin. Untuk membagikan tautan umum, gunakan alamat halaman Kontak dengan akhiran `#ulasan`.
 
 Untuk menampilkan bintang dan sumber pada kartu, buka ulasan yang sesuai di Google Maps, pilih **Bagikan ulasan → Salin tautan**, lalu masukkan tautan pendek `https://maps.app.goo.gl/…` dan jumlah bintang asli pada testimoni yang sama. Periksa lagi nama, kutipan, dan tujuan tautan sebelum mengonfirmasi izin. Jika tidak ada sumber Google Maps, kosongkan kedua kolom. Website tidak menambahkan rating otomatis atau menyinkronkan perubahan dari Google.
+
+### Pembaruan ringkasan Google Maps
+
+Angka manual beserta tanggalnya tetap tersedia jika sambungan belum aktif atau data sementara tidak tersedia. Tiga testimoni pilihan dikelola terpisah. Jadwal yang direncanakan adalah pukul 06.00 WIB setiap hari.
+
+- Periksa persetujuan Google untuk proyek Profil Bisnis dan penggunaan ringkasan di beranda publik. Gunakan lokasi Hans Batik di Wiradadi yang terverifikasi dan akses OAuth pemilik. Jangan mengaktifkan penagihan atau Places API untuk fitur ini.
+- Untuk aktivasi di paket gratis, ikat namespace Workers KV khusus ke `GBP_RATING` dan tetapkan Cron Trigger `0 23 * * *` (UTC). Gunakan ID lokasi numerik Profil Bisnis untuk `GBP_LOCATION_ID`, bukan Place ID Maps. Simpan `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, dan `GBP_REFRESH_TOKEN` di Workers Secrets. Jangan masukkan nilainya ke GitHub atau percakapan.
+- Hanya setelah persetujuan, tetapkan `GBP_PUBLIC_SUMMARY` menjadi `approved`. Periksa hasil pembaruan pertama dan tanggal di beranda. Hapus pengaturan ini untuk menghentikan pembaruan dan kembali ke angka manual.
+- Worker hanya meminta ringkasan dari `locations.getReviewSummary`. Data sementara kedaluwarsa setelah 48 jam. Jika tanggal pemeriksaan tidak berubah setelah dua jadwal, periksa akses lokasi, hasil tugas terjadwal, kuota gratis, dan izin OAuth. API ringkasan masih versi alfa.

@@ -145,7 +145,9 @@ export function resolvePage(data: Store, path: string) {
   const group = product ? '/katalog' : article ? '/blog' : ''
   return { product, article, title: title || 'Halaman tidak ditemukan', group, missing: !title }
 }
+export type RatingSummary = { score: string; count: number; asOf: string }
 export type PageProps = {
+  rating?: RatingSummary
   data: Store
   path: string
   query: string

@@ -53,6 +53,18 @@ assert.equal((reviewsPage.match(/class="review-summary"/g)||[]).length,1)
 assert.ok(reviewsPage.indexOf('class="review-summary"') < reviewsPage.indexOf('class="customer-notes"'))
 assert.match(reviewsPage,/aria-label="Rating Hans Batik [0-5],[0-9] dari 5 berdasarkan [0-9]+ ulasan Google Maps per [^"]+"/)
 
+// Only the public summary is rendered. A visitor never calls Google.
+const connected={...env,GBP_PUBLIC_SUMMARY:'approved',GBP_LOCATION_ID:'123',
+ GBP_CLIENT_ID:'client-test-only',GBP_CLIENT_SECRET:'secret-test-only',GBP_REFRESH_TOKEN:'refresh-test-only',
+ GBP_RATING:{async get(key){
+   assert.equal(key,'summary:123')
+   return {averageRating:4.7,reviewCount:157,checked:Date.now(),extra:'not-for-page'}
+ }}}
+const updated=await (await worker.fetch(new Request(origin+'/'),connected)).text()
+assert.ok(updated.includes('Rating Hans Batik 4,7 dari 5 berdasarkan 157 ulasan Google Maps'))
+assert.doesNotMatch(updated,/not-for-page|secret-test-only|refresh-test-only|client-test-only/)
+assert.equal((updated.match(/class="review-source"/g)||[]).length,1)
+
 // The two Google destinations are available even before a testimonial is approved.
 fixture.reviews = []
 for (const path of ['/', '/kontak']) {

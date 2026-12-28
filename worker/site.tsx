@@ -2,9 +2,10 @@ import { domainRedirect, productionOrigin, pageData, pageQuery, robots } from '.
 import { encode, json, meta } from './seo'
 import { renderToString } from 'react-dom/server.edge'
 import api from './index'
+import { currentRating, refreshRating, type RatingEnv } from './googleRating'
 import { Home } from '../src/Home'
 import { pages, resolvePage, empty, type Store } from '../src/model'
-type Env = Parameters<typeof api.fetch>[1] & {
+type Env = Parameters<typeof api.fetch>[1] & RatingEnv & {
   FORM_LIMIT?: { limit: (opts: { key: string }) => Promise<{ success: boolean }> }
 }
 async function rpc(env: Env, name: string, body: object) {
@@ -59,6 +60,9 @@ async function submit(request: Request, env: Env) {
   }
 }
 export default {
+  async scheduled(_event: ScheduledController, env: Env) {
+    await refreshRating(env)
+  },
   async fetch(request: Request, env: Env) {
     const url = new URL(request.url),
       path = url.pathname
@@ -89,12 +93,13 @@ export default {
       return Response.redirect(url, 301)
     }
     let offline = false
-    const [data, base] = await Promise.all([
+    const [data, base, rating] = await Promise.all([
       rpc(env, 'showcase', {}).catch(() => {
         offline = true
         return empty
       }) as Promise<Store>,
       env.ASSETS.fetch(new URL('/', url)),
+      path === '/' ? currentRating(env) : undefined,
     ])
     if (path === '/sitemap.xml') {
       const urls = [
@@ -119,6 +124,7 @@ export default {
     const query = pageQuery(url)
     const props = {
       data: pageData(data, path, query),
+      rating,
       path,
       origin: url.origin,
       query,

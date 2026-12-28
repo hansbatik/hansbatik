@@ -1,5 +1,5 @@
 import { HandHeart, Shirt, SwatchBook, ExternalLink, MessageSquareText, PencilLine, Quote, Star } from 'lucide-react'
-import { photo } from './model'
+import { photo, type RatingSummary } from './model'
 import { readReview } from './reviews'
 
 // These links refer to the same storefront on Jl. Menteri Supeno 81, Wiradadi.
@@ -10,7 +10,7 @@ const writeURL =
   'https://search.google.com/local/writereview?placeid=ChIJtzhzwhBcZS4Rn4PPLabTX_0'
 
 // Manual Google Maps snapshot, independent of the selected quotes below.
-const overall = { score: '4,6', count: 151, asOf: '28 Desember 2026' }
+const manualRating = { score: '4,6', count: 151, asOf: '28 Desember 2026' }
 
 // Link-only fallback when no approved quotes are available.
 const picks = [
@@ -19,7 +19,7 @@ const picks = [
   { topic: 'Kenyamanan bahan dan harga', icon: Shirt, url: 'https://maps.app.goo.gl/QaeoVgzJm9iXz1FEA' },
 ]
 
-export function Reviews({ reviews }: { reviews?: string[] }) {
+export function Reviews({ reviews, overall = manualRating }: { reviews?: string[]; overall?: RatingSummary }) {
   const quotes = (reviews ?? []).slice(0, 3).map(readReview).filter((r) => r.body.trim())
   return (
     <section id="ulasan" className="review-panel" aria-labelledby="review-title">
