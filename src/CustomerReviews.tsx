@@ -1,15 +1,15 @@
-import { HandHeart, Shirt, SwatchBook, ExternalLink, MessageSquareText, PencilLine, Quote } from 'lucide-react'
+import { HandHeart, Shirt, SwatchBook, ExternalLink, MessageSquareText, PencilLine, Quote, Star } from 'lucide-react'
 import { photo } from './model'
 import { readReview } from './reviews'
 
 // These links refer to the same storefront on Jl. Menteri Supeno 81, Wiradadi.
-// No Google request, ratings, review text or author data are loaded on page view.
+// No external requests to Google until a visitor follows a link.
 const readURL =
   'https://www.google.com/maps/place/Hans+Batik/data=!4m4!3m3!1s0x2e655c10c27338b7:0xfd5fd3a62dcf839f!9m1!1b1?hl=id'
 const writeURL =
   'https://search.google.com/local/writereview?placeid=ChIJtzhzwhBcZS4Rn4PPLabTX_0'
 
-// Open only the selected reviews in Maps. Keep text, names and photos off the site.
+// Link-only fallback when no approved quotes are available.
 const picks = [
   { topic: 'Pelayanan saat memesan', icon: HandHeart, url: 'https://maps.app.goo.gl/c42SCmRjU6E61btj6' },
   { topic: 'Pilihan koleksi batik', icon: SwatchBook, url: 'https://maps.app.goo.gl/XCiUHn6qfgCqe4Z58' },
@@ -57,7 +57,7 @@ export function Reviews({ reviews }: { reviews?: string[] }) {
       )}
       {quotes.length > 0 && (
         <div className="customer-notes" aria-label="Testimoni pilihan" role="group">
-          {quotes.map(({ body, byline, path }, i) => (
+          {quotes.map(({ body, byline, path, source }, i) => (
             <figure key={i}>
               <figcaption>
                 {path && (
@@ -73,7 +73,21 @@ export function Reviews({ reviews }: { reviews?: string[] }) {
                 <strong>{byline || 'Pelanggan Hans Batik'}</strong>
                 <Quote aria-hidden="true" size={24} />
               </figcaption>
+              {source && (
+                <div className="review-stars" role="img" aria-label={source.stars + ' dari 5 bintang'}>
+                  {[1, 2, 3, 4, 5].map(n => (
+                    <Star key={n} size={19} strokeWidth={1.5} aria-hidden="true"
+                      fill={n <= source.stars ? '#ffbd27' : 'none'} />
+                  ))}
+                </div>
+              )}
               <blockquote>{body}</blockquote>
+              {source && (
+                <a className="review-source" href={source.url} target="_blank" rel="noopener noreferrer"
+                  aria-label={'Lihat ulasan asli di Google Maps' + (byline ? ' dari ' + byline : '')}>
+                  Lihat ulasan asli di Google Maps <ExternalLink size={15} aria-hidden="true" />
+                </a>
+              )}
             </figure>
           ))}
         </div>

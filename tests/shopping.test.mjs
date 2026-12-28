@@ -48,3 +48,27 @@ test('catalog survives missing artwork and provides direct product and WhatsApp 
  assert.equal(pdf.getPages()[0].node.Annots().size(),10)
  assert.equal(pdf.getPages()[1].node.Annots().size(),4)
 })
+
+test('the rating stays attached to its own review and Maps link through CMS edits',()=>{
+ const url='https://maps.app.goo.gl/ExampleOnly123'
+ const item={body:'Sample',byline:'AB',published:true,consent:true,review_stars:'4',review_url:url+'?utm_source=test'}
+ const saved=prepare('testimonials',item)
+ assert.equal(saved.review_url,undefined)
+ assert.equal(saved.review_stars,undefined)
+ assert.deepEqual(readReview(saved.body).source,{stars:4,url})
+ const edited=initial('testimonials',saved)
+ assert.equal(edited.review_url,url)
+ assert.equal(edited.review_stars,4)
+ assert.equal(prepare('testimonials',edited).body,saved.body)
+ assert.throws(()=>prepare('testimonials',{...item,consent:false}),/izin/)
+ const cleared=prepare('testimonials',{...edited,review_url:'',review_stars:''})
+ assert.equal(readReview(cleared.body).source,undefined)
+})
+test('ignore or refuse invalid rating and source pairs',()=>{
+ const url='https://maps.app.goo.gl/ExampleOnly123'
+ for(const [score,link] of [[5,''],[0,url],[6,url],[3.5,url],[5,'javascript:void(0)'],[5,url.replace('gl/','gl.invalid/')]]){
+  assert.throws(()=>reviewText('Test','AB','',score,link))
+  const raw='Test\n\n[hb-review-v1]'+JSON.stringify(['AB','',score,link])
+  assert.equal(readReview(raw).source,undefined)
+ }
+})

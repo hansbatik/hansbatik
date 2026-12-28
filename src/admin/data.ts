@@ -67,6 +67,8 @@ export const names: Record<string, string> = {
   title: 'Judul',
   body: 'Isi',
   byline: 'Nama atau inisial yang diizinkan',
+  review_stars: 'Rating asli di Google Maps',
+  review_url: 'Tautan dari Bagikan ulasan di Google Maps',
   seo_title: 'Judul SEO',
   seo_description: 'Deskripsi meta',
   product_id: 'Produk terkait',
@@ -156,7 +158,7 @@ export const fields: Record<string, string[]> = {
   faqs: ['question', 'answer'],
   media: ['alt'],
   profile: ['display_name'],
-  testimonials: ['body','byline','media_id'],
+  testimonials: ['body','byline','review_stars','review_url','media_id'],
 }
 export const groups: Record<string, string[]> = {
   'Tampilan beranda': ['title', 'subtitle', 'announcement', 'hero', 'logo'],
@@ -208,6 +210,8 @@ export function initial(type: string, row?: Row, media: Row[] = []): Row {
     const r=readReview(item.body || '')
     item.body=r.body
     item.byline=r.byline
+    item.review_stars=r.source?.stars ?? ''
+    item.review_url=r.source?.url ?? ''
     item.media_id=media.find(m=>m.path===r.path)?.id || null
   }
   if (type === 'faqs') Object.assign(item, unpackQuestion(item.question))
@@ -268,7 +272,10 @@ export function prepare(type: string, row: Row, media: Row[] = []) {
   if(type==='testimonials'){
     const image=media.find(m=>m.id===item.media_id)
     if(item.media_id && !image) throw Error('Foto tidak ditemukan. Pilih ulang foto.')
-    item.body=reviewText(item.body||'',item.byline||'',image?.path||'')
+    item.body=reviewText(item.body||'',item.byline||'',image?.path||'',
+      Number(item.review_stars || 0),item.review_url||'')
+    delete item.review_stars
+    delete item.review_url
     delete item.byline
     delete item.media_id
   }

@@ -166,6 +166,33 @@ main+ .float-chat ~ footer {padding-bottom:64px}
   border-radius: 16px;
   background: white;
 }
+.customer-notes figure {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.review-stars {
+  display: flex;
+  gap: 3px;
+  margin-top: 10px;
+  color: #a35b07;
+}
+.customer-notes .review-stars + blockquote { margin-top: 12px }
+.customer-notes .review-source {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 14px;
+  color: var(--ink);
+  font-size: .855rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.review-source svg { flex-shrink: 0 }
+.review-source:hover { text-decoration-thickness: 2px }
 .customer-notes figcaption {
   display: flex;
   align-items: center;
@@ -224,5 +251,5 @@ main+ .float-chat ~ footer {padding-bottom:64px}
   border-color: currentColor;
 }
 @media (min-width: 800px) {
-  .review-picks { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .review-picks, .customer-notes { grid-template-columns: repeat(3,minmax(0,1fr)) }
 }

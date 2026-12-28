@@ -237,6 +237,8 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           : null
     const choices = source
       ? source.map((m: Row) => [m.id, m.alt || m.name])
+      : key === 'review_stars'
+        ? [['', 'Tanpa rating dan tautan'], ...[1,2,3,4,5].map(n => [String(n), n + ' bintang'])]
       : key === 'status'
         ? status.map((x) => [x, x])
         : key === 'price_mode'
@@ -310,7 +312,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
             type={
               numeric
                 ? 'number'
-                : ['maps', 'instagram', 'facebook', 'shopee', 'tiktok'].includes(key)
+                : ['review_url', 'maps', 'instagram', 'facebook', 'shopee', 'tiktok'].includes(key)
                   ? 'url'
                   : 'text'
             }
@@ -602,7 +604,7 @@ export function Editor({ dirtyChange, type, row, data, close, saved, add, busyCh
           )}
           {['testimonials', 'gallery', 'portfolios'].includes(type) && (
             <section>
-              {check('consent', type==='testimonials'?'Saya memiliki izin untuk menampilkan ulasan asli ini beserta nama dan foto yang dipilih.':'Saya memiliki izin untuk menampilkan materi ini di situs publik.')}
+              {check('consent', type==='testimonials'?'Saya memiliki izin untuk menampilkan ulasan asli ini beserta nama, foto, rating, dan tautan yang diisi.':'Saya memiliki izin untuk menampilkan materi ini di situs publik.')}
             </section>
           )}
         </fieldset>

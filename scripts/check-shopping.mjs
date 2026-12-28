@@ -31,7 +31,7 @@ for(const [path,expected] of [
  assert.equal(res.status,200,path)
  const html=await res.text()
  assert.match(html,/class="float-chat" href="https:\/\/wa\.me\/6285712714445/)
- if(path==='/')assert.doesNotMatch(html,/class="review-picks"/)
+ if(path==='/')assert.doesNotMatch(html,/class="review-(picks|stars|source)"/)
  for(const token of expected)assert.ok(html.includes(token),path+' '+token)
 }
 const result=await buildCatalog(fixture,origin,async url=>{
@@ -42,6 +42,13 @@ assert.equal(result.missing,0)
 const pdf=await PDFDocument.load(await result.blob.arrayBuffer())
 assert.equal(pdf.getPageCount(),2)
 console.log('Storefront checks passed: 8 routes, 8 illustration images, 2 PDF pages')
+
+const sampleLink='https://maps.app.goo.gl/ExampleOnly123'
+fixture.reviews.unshift(reviewText('Review with rating','Sample name','',5,sampleLink))
+const reviewsPage=await (await worker.fetch(new Request(origin+'/'),env)).text()
+assert.equal((reviewsPage.match(/aria-label="5 dari 5 bintang"/g)||[]).length,1)
+assert.equal((reviewsPage.match(/class="review-source"/g)||[]).length,1)
+assert.ok(reviewsPage.includes('href="'+sampleLink+'"'))
 
 // The two Google destinations are available even before a testimonial is approved.
 fixture.reviews = []
