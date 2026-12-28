@@ -132,6 +132,7 @@ main+ .float-chat ~ footer {padding-bottom:64px}
   max-width: 10%;
 }
 .review-invite h2 {
+  text-wrap: balance;
   margin: 0 0 15px;
 }
 .review-invite p {
@@ -150,12 +151,14 @@ main+ .float-chat ~ footer {padding-bottom:64px}
   color: #624636;
   font-size: .8rem;
 }
+.review-picks,
 .customer-notes {
   display: grid;
   grid-template-columns: repeat(auto-fit,minmax(min(305px,100%),1fr));
   gap: 20px;
   margin-top: 22px;
 }
+.review-picks > a,
 .customer-notes figure {
   margin: 0;
   padding: clamp(20px, 2vw, 30px);
@@ -194,4 +197,32 @@ main+ .float-chat ~ footer {padding-bottom:64px}
     grid-template-columns: 1fr minmax(300px, 32%);
     gap: clamp(32px, 5vw, 86px);
   }
+}
+
+.review-picks > a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.review-picks > a > svg { color: #a15e23 }
+.review-picks strong { font-size: 1.08rem }
+.review-picks span {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.review-picks > a:is(:hover,:focus-visible) {
+  text-decoration: none;
+  background: #fff8ed;
+  border-color: currentColor;
+}
+@media (min-width: 800px) {
+  .review-picks { grid-template-columns: repeat(3,minmax(0,1fr)) }
 }

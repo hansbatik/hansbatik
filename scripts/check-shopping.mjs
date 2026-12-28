@@ -31,6 +31,7 @@ for(const [path,expected] of [
  assert.equal(res.status,200,path)
  const html=await res.text()
  assert.match(html,/class="float-chat" href="https:\/\/wa\.me\/6285712714445/)
+ if(path==='/')assert.doesNotMatch(html,/class="review-picks"/)
  for(const token of expected)assert.ok(html.includes(token),path+' '+token)
 }
 const result=await buildCatalog(fixture,origin,async url=>{
@@ -48,6 +49,12 @@ for (const path of ['/', '/kontak']) {
   const html = await (await worker.fetch(new Request(origin + path), env)).text()
   assert.match(html, /id="ulasan"/)
   assert.doesNotMatch(html, /class="customer-notes"/)
+  if (path === '/') {
+    assert.ok(html.includes('Cerita Mereka Bersama Hans Batik'))
+    assert.equal((html.match(/href="https:\/\/maps\.app\.goo\.gl\/[^"]+"/g) || []).length, 3)
+  } else {
+    assert.doesNotMatch(html, /class="review-picks"/)
+  }
   assert.match(html, /https:\/\/www.google.com\/maps\/place\/Hans\+Batik\/data=[^"]+!9m1!1b1\?hl=id"/)
   assert.match(html, /https:\/\/search.google.com\/local\/writereview\?placeid=ChIJtzhzwhBcZS4Rn4PPLabTX_0"/)
   assert.doesNotMatch(html, /<(script|iframe|img)[^>]+src="https:\/\/[^"]*google\.com/)
