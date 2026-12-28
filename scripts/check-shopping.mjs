@@ -49,13 +49,16 @@ const reviewsPage=await (await worker.fetch(new Request(origin+'/'),env)).text()
 assert.equal((reviewsPage.match(/aria-label="5 dari 5 bintang"/g)||[]).length,1)
 assert.equal((reviewsPage.match(/class="review-source"/g)||[]).length,1)
 assert.ok(reviewsPage.includes('href="'+sampleLink+'"'))
+assert.equal((reviewsPage.match(/class="review-summary"/g)||[]).length,1)
+assert.ok(reviewsPage.indexOf('class="review-summary"') < reviewsPage.indexOf('class="customer-notes"'))
+assert.match(reviewsPage,/aria-label="Rating Hans Batik [0-5],[0-9] dari 5 berdasarkan [0-9]+ ulasan Google Maps per [^"]+"/)
 
 // The two Google destinations are available even before a testimonial is approved.
 fixture.reviews = []
 for (const path of ['/', '/kontak']) {
   const html = await (await worker.fetch(new Request(origin + path), env)).text()
   assert.match(html, /id="ulasan"/)
-  assert.doesNotMatch(html, /class="customer-notes"/)
+  assert.doesNotMatch(html, /class="(customer-notes|review-summary)"/)
   if (path === '/') {
     assert.ok(html.includes('Cerita Mereka Bersama Hans Batik'))
     assert.equal((html.match(/href="https:\/\/maps\.app\.goo\.gl\/[^"]+"/g) || []).length, 3)

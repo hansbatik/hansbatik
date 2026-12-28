@@ -151,6 +151,54 @@ main+ .float-chat ~ footer {padding-bottom:64px}
   color: #624636;
   font-size: .8rem;
 }
+.review-summary {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+}
+.review-summary::before,
+.review-summary::after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}
+.review-summary a {
+  gap: 18px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.review-score {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--body);
+  font-size: .9rem;
+  font-weight: 400;
+}
+.review-score strong {
+  color: var(--ink);
+  font-size: 2rem;
+  letter-spacing: -.04em;
+}
+.review-total {
+  display: grid;
+  gap: 3px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  font-size: .95rem;
+}
+.review-total span { display: flex; align-items: center; gap: 7px }
+.review-total small { font-weight: 400; color: var(--body) }
+.review-summary a:is(:hover, :focus-visible) .review-total span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 540px) {
+  .review-summary a { flex-direction: column; gap: 4px; text-align: center }
+  .review-total { padding: 0; border: 0; font-size: .9rem }
+}
 .review-picks,
 .customer-notes {
   display: grid;

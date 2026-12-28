@@ -9,6 +9,9 @@ const readURL =
 const writeURL =
   'https://search.google.com/local/writereview?placeid=ChIJtzhzwhBcZS4Rn4PPLabTX_0'
 
+// Manual Google Maps snapshot, independent of the selected quotes below.
+const overall = { score: '4,6', count: 151, asOf: '28 Desember 2026' }
+
 // Link-only fallback when no approved quotes are available.
 const picks = [
   { topic: 'Pelayanan saat memesan', icon: HandHeart, url: 'https://maps.app.goo.gl/c42SCmRjU6E61btj6' },
@@ -53,6 +56,21 @@ export function Reviews({ reviews }: { reviews?: string[] }) {
               <span>Baca di Google Maps <ExternalLink size={15} aria-hidden="true" /></span>
             </a>
           ))}
+        </div>
+      )}
+      {quotes.length > 0 && (
+        <div className="review-summary">
+          <a href={readURL} target="_blank" rel="noopener noreferrer"
+            aria-label={`Rating Hans Batik ${overall.score} dari 5 berdasarkan ${overall.count} ulasan Google Maps per ${overall.asOf}`}>
+            <span className="review-score">
+              <Star size={29} fill="#ffbd27" stroke="#a35b07" strokeWidth={1.25} aria-hidden="true" />
+              <strong>{overall.score}</strong> dari 5
+            </span>
+            <span className="review-total">
+              <span>{overall.count} ulasan Google Maps <ExternalLink size={14} aria-hidden="true" /></span>
+              <small>Per {overall.asOf}</small>
+            </span>
+          </a>
         </div>
       )}
       {quotes.length > 0 && (
