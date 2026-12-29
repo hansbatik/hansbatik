@@ -106,6 +106,10 @@ function ArticleCover({ item, priority = false }: { item: Article; priority?: bo
     <img
       className="picture"
       src={art.src}
+      srcSet={priority ? undefined : [400, 720].map(width =>
+        '/ilustrasi/preview/' + item.slug + '-' + width + '.webp ' + width + 'w'
+      ).join(', ')}
+      sizes={priority ? undefined : '(max-width: 637px) 90vw, (max-width: 980px) 45vw, 30vw'}
       alt={art.alt}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
@@ -207,6 +211,8 @@ function Front(props: PageProps) {
         <div className="craft-strip">
           <img
             src="/ilustrasi/workshop.webp"
+            srcSet="/ilustrasi/preview/workshop-600.webp 600w, /ilustrasi/preview/workshop-1020.webp 1020w, /ilustrasi/workshop.webp 1620w"
+            sizes="(max-width: 819px) 90vw, 48vw"
             alt="Ilustrasi kain batik, gerabah, dan tampah lukis"
             width="1620"
             height="540"
@@ -294,7 +300,7 @@ function Front(props: PageProps) {
             </div>
             <h1>{s.title || pages['/']}</h1>
             {s.subtitle && <p>{s.subtitle}</p>}
-            <SearchBox />
+            <SearchBox placeholder="Cari produk batik" />
             <div className="actions">
               <a className="btn" href="/katalog?kategori=aksesori">
                 Lihat aksesori <ArrowUpRight size={18} />
@@ -577,9 +583,28 @@ export function Home(props: PageProps) {
     { wa, maps } = contact(data),
     s = data.settings,
     { title, group } = resolvePage(data, path)
+  useEffect(() => {
+    if (location.hash === '#cari-produk') document.getElementById('cari-produk')?.focus()
+  }, [])
   const [menu, toggle] = useState(false)
   useEffect(() => {
-    if (menu) document.querySelector<HTMLAnchorElement>('#nav a')?.focus()
+    if (!menu) return
+    const nav = document.getElementById('nav')!
+    const button = document.getElementById('menu')!
+    const wide = window.matchMedia('(min-width: 1010px)')
+    const close = () => toggle(false)
+    function dismiss(event: Event) {
+      if (event.target instanceof Node && !nav.contains(event.target) && !button.contains(event.target)) close()
+    }
+    nav.querySelector('a')?.focus({ preventScroll: true })
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    wide.addEventListener('change', close)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+      wide.removeEventListener('change', close)
+    }
   }, [menu])
   const brand = (
     <a className="brand" href="/">
@@ -616,7 +641,7 @@ export function Home(props: PageProps) {
       {s.announcement && <aside>{s.announcement}</aside>}
       <header
         onKeyDown={(e) => {
-          if (e.key === 'Escape') {
+          if (menu && e.key === 'Escape') {
             toggle(false)
             document.getElementById('menu')?.focus()
           }
@@ -625,8 +650,10 @@ export function Home(props: PageProps) {
         <div className="wrap bar">
           {brand}
           <nav aria-label="Utama" id="nav" className={menu ? 'open' : ''}>
+            <a className="mobile" href="/" aria-current={path === '/' ? 'page' : undefined}>Beranda</a>
             {links.map(([label, url], i) => (
-              <a key={url} className={i > 4 ? 'mobile' : ''} href={url}>
+              <a key={url} className={i > 4 ? 'mobile' : ''} href={url}
+                aria-current={url === path ? 'page' : undefined}>
                 {label}
               </a>
             ))}
@@ -638,7 +665,7 @@ export function Home(props: PageProps) {
             <MessageCircle size={18} />
             WhatsApp
           </a>
-          <a href="/katalog" className="mobile icon" aria-label="Buka pencarian">
+          <a href="/katalog#cari-produk" className="mobile icon" aria-label="Buka pencarian">
             <Search />
           </a>
           <button

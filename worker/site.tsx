@@ -1,4 +1,4 @@
-import { domainRedirect, productionOrigin, pageData, pageQuery, robots } from './publicPage'
+import { domainRedirect, publicSite, pageData, pageQuery, robots } from './publicPage'
 import { encode, json, meta } from './seo'
 import { renderToString } from 'react-dom/server.edge'
 import api from './index'
@@ -68,7 +68,7 @@ export default {
       path = url.pathname
     const redirect = domainRedirect(url, request.method, env.PUBLIC_ORIGIN)
     if (redirect) return redirect
-    const live = productionOrigin(url.origin, env.PUBLIC_ORIGIN)
+    const live = publicSite(url.origin, env.PUBLIC_ORIGIN)
     if (path === '/robots.txt') {
       if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 })
       return new Response(request.method === 'GET' ? robots(url.origin, live) : null, {
@@ -132,7 +132,7 @@ export default {
       today: new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10),
     }
     const { missing } = resolvePage(data, path)
-    const indexable = live && !missing && !offline && !query
+    const indexable = live && !missing && !offline && !url.search
     const body = renderToString(<Home {...props} />)
     const html = (await base.text())
       .replace(
@@ -155,7 +155,7 @@ export default {
     )
     return new Response(request.method === 'HEAD' ? null : html, {
       headers,
-      status: offline && /^\/(produk|blog)\//.test(path) ? 503 : missing ? 404 : 200,
+      status: offline ? 503 : missing ? 404 : 200,
     })
   },
 }

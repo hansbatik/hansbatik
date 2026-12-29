@@ -173,7 +173,12 @@ export function CategoryArt({ category }: { category: string }) {
       className={'category-art ' + (category === 'seragam' ? 'shirt-art' : 'bag-art')}
       aria-hidden="true"
     >
-      <img src="/ilustrasi/koleksi.webp" alt="" width={960} height={480} loading="lazy" />
+      <img
+        src="/ilustrasi/koleksi.webp"
+        srcSet="/ilustrasi/preview/koleksi-384.webp 384w, /ilustrasi/preview/koleksi-704.webp 704w, /ilustrasi/koleksi.webp 960w"
+        sizes="(max-width: 599px) 56vw, 356px"
+        alt="" width={960} height={480} loading="lazy"
+      />
       <span className="art-caption">Ilustrasi</span>
     </span>
   )
@@ -189,6 +194,8 @@ function ProductArt({ product, detail = false }: { product: Product; detail?: bo
         <img
           src={'/ilustrasi/preview/' + product.code + (detail ? '.jpg' : '.webp')}
           alt={'Ilustrasi ' + product.name}
+          srcSet={detail ? undefined : '/ilustrasi/preview/' + product.code + '-240.webp 240w, /ilustrasi/preview/' + product.code + '.webp 384w'}
+          sizes={detail ? undefined : '(max-width: 359px) 90vw, (max-width: 599px) 44vw, 300px'}
           width={detail ? 627 : 384}
           height={detail ? 627 : 384}
           fetchPriority={detail ? 'high' : 'auto'}
@@ -312,6 +319,7 @@ export function Catalog(props: PageProps) {
           <input
             type="search"
             name="q"
+            id="cari-produk"
             aria-label="Cari produk"
             placeholder="Nama, kode, atau motif"
             defaultValue={val('q')}

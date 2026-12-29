@@ -74,8 +74,19 @@ export function ListHeading({name}:{name:ListName}){
  <a className="more" href="/katalog">Semua produk</a></div>
 }
 export function FloatingChat({data,path,origin}:PageProps){
+ const [overHero,setOverHero]=useState(path==='/')
+ useEffect(()=>{
+  const hero=document.querySelector('main .hero')
+  if(!hero || !('IntersectionObserver' in window)) {
+   setOverHero(false)
+   return
+  }
+  const observer=new IntersectionObserver(([entry])=>setOverHero(entry.isIntersecting))
+  observer.observe(hero)
+  return ()=>observer.disconnect()
+ },[path])
  const {product,title,missing}=resolvePage(data,path)
  const subject=product?product.name+' ('+product.code+')':missing||path==='/'?'koleksi dan layanan Hans Batik':title
  const message='saya ingin bertanya tentang '+subject+'.'+(missing?'':' '+origin+path)
- return <a className="float-chat" href={contact(data).chat(message)} aria-label="Konsultasi via WhatsApp" title="Konsultasi via WhatsApp"><MessageCircle size={23}/><span>WhatsApp</span></a>
+ return <a className={overHero?'float-chat over-hero':'float-chat'} href={contact(data).chat(message)} aria-label="Konsultasi via WhatsApp" title="Konsultasi via WhatsApp"><MessageCircle size={23}/><span>WhatsApp</span></a>
 }

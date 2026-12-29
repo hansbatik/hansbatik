@@ -12,8 +12,13 @@ import {
   type Article,
 } from '../src/model.ts'
 
-// Only the explicitly configured HTTPS origin can be indexed.
-// Staging and admin pages always stay out of the index.
+// The approved public Worker is the sole fallback until a custom domain is configured.
+// Do not extend domain redirects or authentication redirects to other workers.dev hosts.
+export const storefront = 'https://hansbatik.hansbatikbanyumas.workers.dev'
+export function publicSite(origin: string, configured?: string) {
+  return configured ? productionOrigin(origin, configured) : origin === storefront
+}
+
 export function productionOrigin(origin: string, configured?: string) {
   return (
     origin === configured &&

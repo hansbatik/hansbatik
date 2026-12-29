@@ -1,7 +1,8 @@
 // Read-only checks on the agreed workers.dev environment. No login or personal data.
 import assert from 'node:assert/strict'
 import { pages } from '../src/model.ts'
-const base = 'https://hansbatik.hansbatikbanyumas.workers.dev'
+import { storefront as base, robots } from '../worker/publicPage.ts'
+const live = !process.argv.includes('--staging')
 const revision = process.argv[2]
 assert.match(
   revision || '',
@@ -21,14 +22,14 @@ async function get(path, status = 200) {
 const version = await (await get('/worker-version.json')).json()
 assert.equal(version.source, 'workers-builds')
 assert.equal(version.revision, revision.slice(0, 12))
-assert.match(await (await get('/robots.txt')).text(), /^User-agent: \*\s+Disallow: \/\s*$/)
+assert.equal(await (await get('/robots.txt')).text(), robots(base, live))
 const xml = await (await get('/sitemap.xml')).text()
 assert.doesNotMatch(xml, /<loc>[^<]*\/(admin|api)\b/)
 const descriptions = new Set()
 for (const path of Object.keys(pages)) {
   assert.ok(xml.includes('<loc>' + base + path + '</loc>'), path)
   const response = await get(path)
-  assert.match(response.headers.get('x-robots-tag') || '', /noindex/)
+  assert.match(response.headers.get('x-robots-tag') || '', live ? /^index, follow/ : /noindex/)
   assert.match(response.headers.get('content-security-policy') || '', /frame-ancestors 'none'/)
   assert.match(response.headers.get('cache-control') || '', /no-store/)
   const html = await response.text()

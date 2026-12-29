@@ -4,6 +4,7 @@ import {
   contact,
   resolvePage,
   photo,
+  mediaBase,
   productTile,
   type PageProps,
 } from '../src/model.ts'
@@ -203,6 +204,7 @@ export function meta(props: PageProps) {
     ...(article ? { 'article:published_time': article.date } : {}),
   }
   return (
+    (photo(data.cover) ? '<link rel="preconnect" href="' + new URL(mediaBase).origin + '">' : '') +
     '<title>' +
     encode(full) +
     '</title><link rel="canonical" href="' +

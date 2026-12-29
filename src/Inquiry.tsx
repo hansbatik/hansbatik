@@ -35,6 +35,8 @@ function WorkshopCard({
             <span className="workshop-panel">
               <img
                 src="/ilustrasi/workshop.webp"
+                srcSet="/ilustrasi/preview/workshop-600.webp 600w, /ilustrasi/preview/workshop-1020.webp 1020w, /ilustrasi/workshop.webp 1620w"
+                sizes="(max-width: 759px) min(104vw, 540px), min(60vw, 850px)"
                 width={1620}
                 height={540}
                 alt={'Ilustrasi kegiatan ' + offer.name}

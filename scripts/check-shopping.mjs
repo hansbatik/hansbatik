@@ -30,7 +30,7 @@ for(const [path,expected] of [
  const res=await worker.fetch(new Request(origin+path),env)
  assert.equal(res.status,200,path)
  const html=await res.text()
- assert.match(html,/class="float-chat" href="https:\/\/wa\.me\/6285712714445/)
+ assert.match(html,/class="float-chat( over-hero)?" href="https:\/\/wa\.me\/6285712714445/)
  if(path==='/')assert.doesNotMatch(html,/class="review-(picks|stars|source)"/)
  for(const token of expected)assert.ok(html.includes(token),path+' '+token)
 }
@@ -82,3 +82,22 @@ for (const path of ['/', '/kontak']) {
   assert.doesNotMatch(html, /<(script|iframe|img)[^>]+src="https:\/\/[^"]*google\.com/)
 }
 console.log('Review links passed on home and contact without testimonials')
+
+// Verify the actual SSR response, including the HTML fallback and private URL variants.
+const publicHost = 'https://hansbatik.hansbatikbanyumas.workers.dev'
+for (const [path, status, index] of [
+  ['/', 200, true], ['/produk/hb-srg-01', 200, true], ['/katalog', 200, true],
+  ['/katalog?daftar=favorit', 200, false], ['/katalog?q=batik', 200, false],
+  ['/?ref=ig', 200, false], ['/produk/tidak-ada', 404, false]
+]) {
+  const res = await worker.fetch(new Request(publicHost + path), env)
+  assert.equal(res.status, status)
+  assert.match(res.headers.get('x-robots-tag'), index ? /^index, follow/ : /^noindex/)
+  assert.match(await res.text(), index ? /name="robots" content="index,follow,/ : /name="robots" content="noindex,nofollow"/)
+}
+for (const settings of [{PUBLIC_ORIGIN:origin}, {PUBLIC_ORIGIN:'off'}, {SUPABASE_URL:''}]) {
+  const res = await worker.fetch(new Request(publicHost + '/'), {...env, ...settings})
+  assert.equal(res.status, settings.PUBLIC_ORIGIN ? 200 : 503)
+  assert.match(res.headers.get('x-robots-tag'), /^noindex/)
+}
+console.log('Indexing checks passed for public, filtered, missing and offline pages')

@@ -4,7 +4,11 @@
 
 [Website](https://hansbatik.hansbatikbanyumas.workers.dev/) · [Masuk](https://hansbatik.hansbatikbanyumas.workers.dev/admin/login) · [Dashboard](https://hansbatik.hansbatikbanyumas.workers.dev/admin) · [CRM](https://hansbatik.hansbatikbanyumas.workers.dev/admin/crm) · [Versi tayang](https://hansbatik.hansbatikbanyumas.workers.dev/worker-version.json)
 
-## Sebelum promosi
+## Status publik per 29 Desember 2026
+
+Alamat aktif adalah https://hansbatik.hansbatikbanyumas.workers.dev. Tanpa PUBLIC_ORIGIN, hanya halaman publik pada alamat HTTPS persis ini yang mengizinkan pengindeksan. Sitemap tersedia di /sitemap.xml. Parameter URL, pencarian, favorit, riwayat, admin, API, halaman hilang, respons saat layanan data terganggu dan alamat pratinjau tetap dikecualikan. Jika data gagal dimuat, halaman mengembalikan status 503. Pemeriksaan ini memastikan kesiapan teknis, tanpa menjamin kemunculan di mesin pencari.
+
+## Catatan historis sebelum promosi
 
 **Situs siap untuk uji pemilik.** Katalog, foto, artikel dan paket terbit masih kosong saat pemeriksaan. Formulir di alamat uji menyimpan permintaan sungguhan. Tautan WhatsApp membuka draf pesan. Jangan memakai kontak pelanggan untuk pengujian. Alamat workers.dev bisa dibuka siapa saja meski perayapan diblokir.
 
@@ -63,14 +67,14 @@ Pada GitHub, perubahan melewati development lalu main. Hanya main memicu Workers
 node scripts/check-staging.mjs "$(git rev-parse HEAD)"
 ```
 
-Pemeriksaan mencakup metadata 13 halaman, larangan indeks, sitemap, cache aset, halaman 404, pengalihan dashboard dan penolakan API tanpa sesi. Uji masuk dan tindakan setelah masuk dijalankan terpisah. Jalankan skrip SQL hanya pada database uji bersih dengan kategori awal. Pastikan rollback selesai.
+Pemeriksaan mencakup metadata halaman utama, aturan indeks, sitemap, cache aset, halaman 404, pengalihan dashboard dan penolakan API tanpa sesi. Uji masuk dan tindakan setelah masuk dijalankan terpisah. Jalankan skrip SQL hanya pada database uji bersih dengan kategori awal. Pastikan rollback selesai.
 
 ## Domain sendiri
 
 1. Minta persetujuan pemilik atas nama domain, biaya serta perubahan DNS. Catat semua rekaman lama, khususnya email, dan pastikan zona Cloudflare aktif. Periksa konflik CNAME dan layanan lain sebelum melanjutkan. Jangan menghapus rekaman yang dipakai bisnis lain.
 2. Di Workers & Pages pilih **hansbatik → Settings → Domains & Routes → Add → Custom Domain**. Ikuti [panduan domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/). Tunggu DNS dan sertifikat HTTPS aktif. Uji kedua versi dengan dan tanpa www jika dipakai. Siapkan pengalihan permanen dari alias milik proyek ke alamat utama dengan path dan kueri tetap utuh.
 3. Biarkan PUBLIC_ORIGIN kosong selama tinjauan. Di Supabase Authentication → URL Configuration, daftarkan alamat HTTPS domain yang disetujui dengan jalur tepat /admin/login. Sesuaikan Site URL dan uji akses pemulihan. Pertahankan pengalihan staging hanya selama dibutuhkan.
-4. Setelah konten dan indeks disetujui, isi variabel runtime Worker PUBLIC_ORIGIN persis dengan origin HTTPS tanpa garis miring akhir, misalnya `https://batik.example` sebagai ilustrasi. Ini sekaligus memilih tujuan pemulihan untuk domain tersebut. Muat ulang dan periksa robots.txt, sitemap.xml, canonical, Open Graph, JSON-LD, media, katalog, tautan pesan dan pemulihan dari domain baru. Pastikan admin dan workers.dev tetap noindex. Jika salah, kosongkan variabel ini kembali, cek URL Auth dan tahan promosi.
+4. Setelah konten dan indeks disetujui, isi variabel runtime Worker PUBLIC_ORIGIN persis dengan origin HTTPS tanpa garis miring akhir, misalnya `https://batik.example` sebagai ilustrasi. Ini sekaligus memilih tujuan pemulihan untuk domain tersebut. Muat ulang dan periksa robots.txt, sitemap.xml, canonical, Open Graph, JSON-LD, media, katalog, tautan pesan dan pemulihan dari domain baru. Pastikan admin dan workers.dev tetap noindex. Jika salah, setel PUBLIC_ORIGIN ke `off`, cek URL Auth dan tahan promosi.
 
 ## Cadangan dan pemulihan
 
@@ -113,5 +117,7 @@ Database sekitar 13 MB saat audit. Pantau pemakaian mingguan, terutama transfer 
 
 - Saat domain resmi sudah disetujui, verifikasi zona dan konflik DNS sebelum menyambungkan alamat utama serta versi www ke Worker. Pastikan sertifikat kedua alamat siap, pengaturan Auth sesuai, dan pemilik menyetujui indeks. Jangan mengalihkan email atau menimpa situs lama tanpa persetujuan.
 - Setelah PUBLIC_ORIGIN aktif, Worker mengarahkan permintaan GET dan HEAD dari versi www atau tanpa www ke alamat yang dipilih. HTTP juga diarahkan ke HTTPS bila permintaan mencapai Worker. Periksa HTTPS dari luar untuk aset statis yang disajikan langsung Cloudflare. Uji satu tautan produk beserta parameter asalnya. Formulir harus dibuka pada alamat utama.
-- Jalankan `node scripts/check-seo.mjs` untuk situs uji dan `node scripts/check-seo.mjs https://batik.example` dengan alamat HTTPS resmi sebagai pengganti contoh untuk situs aktif. Skrip memeriksa robots, sitemap, status indeks, alamat kanonis, struktur halaman, gambar berbagi dan login tanpa mengirim formulir.
-- Jika pemeriksaan gagal, tahan promosi. Kosongkan PUBLIC_ORIGIN untuk mematikan pengalihan aplikasi dan izin indeks. Periksa kembali pengaturan Auth dan sertifikat sebelum mengaktifkan ulang. Hasil simulasi lokal tidak membuktikan status DNS atau sertifikat domain resmi.
+- Jalankan `node scripts/check-seo.mjs` untuk alamat gratis yang sedang aktif dan `node scripts/check-seo.mjs https://batik.example` dengan alamat HTTPS resmi sebagai pengganti contoh untuk situs aktif. Skrip memeriksa robots, sitemap, status indeks, alamat kanonis, struktur halaman, gambar berbagi dan login tanpa mengirim formulir.
+- Jika pemeriksaan gagal, tahan promosi. Setel PUBLIC_ORIGIN ke `off` untuk mematikan pengalihan aplikasi dan izin indeks. Mengosongkannya mengaktifkan kembali alamat gratis. Periksa kembali pengaturan Auth dan sertifikat sebelum mengaktifkan ulang. Hasil simulasi lokal tidak membuktikan status DNS atau sertifikat domain resmi.
+
+- Setelah beralih ke domain sendiri, tambahkan `--staging` setelah SHA untuk check-staging.mjs. Untuk mengecek alamat lama gunakan `node scripts/check-seo.mjs https://hansbatik.hansbatikbanyumas.workers.dev --staging`.

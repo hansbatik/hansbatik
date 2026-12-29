@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { empty, photo } from '../src/model.ts'
-import { domainRedirect, pageData, productionOrigin } from '../worker/publicPage.ts'
+import { domainRedirect, pageData, productionOrigin, publicSite, storefront } from '../worker/publicPage.ts'
 import { meta } from '../worker/seo.ts'
 
 const primary = 'https://batik.example'
@@ -40,6 +40,17 @@ test('only a configured domain redirects between www, HTTP and canonical HTTPS',
     assert.equal(route(alias, bad), undefined)
   }
 })
+test('index the exact approved Worker only until a custom origin takes over', () => {
+  assert.ok(publicSite(storefront))
+  assert.ok(publicSite(storefront, ''))
+  assert.ok(publicSite(primary, primary))
+  assert.ok(!publicSite(storefront, primary))
+  assert.ok(!publicSite(storefront, 'off'))
+  for (const host of [primary, 'http://localhost:8787', storefront.replace('https:', 'http:'),
+    storefront.replace('hansbatik.', 'preview-hansbatik.'), storefront + '.example',
+    'https://other.hansbatikbanyumas.workers.dev']) assert.ok(!publicSite(host))
+})
+
 const portfolio = [
   ['Seragam', 'Batik kuning dengan aksen hijau'],
   ['Busana', 'Ragam gaya berkain batik'],

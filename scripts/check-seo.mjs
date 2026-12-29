@@ -1,11 +1,10 @@
 // Audit public HTML and first-party sharing images only, without logging in or posting data.
 import assert from 'node:assert/strict'
 import { mediaBase } from '../src/model.ts'
-import { productionOrigin } from '../worker/publicPage.ts'
-const staging = 'https://hansbatik.hansbatikbanyumas.workers.dev'
-const base = process.argv[2] || staging
-const live = base !== staging
-if (live) assert.ok(productionOrigin(base, base), 'Gunakan origin HTTPS domain utama')
+import { storefront, productionOrigin } from '../worker/publicPage.ts'
+const base = process.argv[2] || storefront
+const live = process.argv[3] !== '--staging'
+assert.ok(base === storefront || productionOrigin(base, base), 'Gunakan origin HTTPS domain utama')
 const get = async (url, asset = false) => {
   assert.ok(
     new URL(url).origin === base || (asset && new URL(url).href.startsWith(mediaBase + 'cms/')),
@@ -22,6 +21,11 @@ if (live) {
 const admin = await get(base + '/admin/login')
 assert.match(admin.headers.get('x-robots-tag') || '', /noindex/)
 await admin.body?.cancel()
+for (const path of ['/katalog?q=batik','/katalog?daftar=favorit','/blog?kategori=motif','/?ref=ig']) {
+  const res = await get(base + path)
+  assert.match(res.headers.get('x-robots-tag') || '', /noindex/)
+  assert.match(await res.text(), /name="robots" content="noindex,nofollow"/)
+}
 const xml = await (await get(base + '/sitemap.xml')).text()
 const urls = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1])
 assert.ok(urls.includes(base + '/'))
@@ -35,6 +39,7 @@ async function check(url) {
   const response = await get(url)
   assert.match(response.headers.get('x-robots-tag') || '', live ? /^index, follow/ : /noindex/)
   const html = await response.text()
+  assert.ok(html.includes('name="robots" content="' + (live ? 'index,follow,max-image-preview:large' : 'noindex,nofollow') + '"'), url)
   assert.equal((html.match(/<h1[ >]/g) || []).length, 1, url)
   assert.ok(html.includes('rel="canonical" href="' + url + '"'), url)
   assert.ok(html.includes('property="og:url" content="' + url + '"'), url)

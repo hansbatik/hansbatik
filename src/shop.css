@@ -89,7 +89,6 @@ main+ .float-chat ~ footer {padding-bottom:64px}
  .shop-tools button {margin-left:0}
  .product button.save-card {top:4px;right:4px}
  .products:not(.compact-list) .tile b{top:auto;bottom:5px;left:4px;font-size:10px}
- .bar nav.open{max-height:calc(100dvh - 82px);overflow:auto}
  .saved-title {gap:10px 14px}
 }
 
@@ -301,3 +300,5 @@ main+ .float-chat ~ footer {padding-bottom:64px}
 @media (min-width: 800px) {
   .review-picks, .customer-notes { grid-template-columns: repeat(3,minmax(0,1fr)) }
 }
+/* The first screen already contains a WhatsApp action. */
+a.float-chat.over-hero { visibility: hidden }
