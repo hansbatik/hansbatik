@@ -95,9 +95,9 @@ Untuk menampilkan bintang dan sumber pada kartu, buka ulasan yang sesuai di Goog
 
 ### Pembaruan ringkasan Google Maps
 
-Angka manual beserta tanggalnya tetap tersedia jika sambungan belum aktif atau data sementara tidak tersedia. Tiga testimoni pilihan dikelola terpisah. Jadwal yang direncanakan adalah pukul 06.00 WIB setiap hari.
+Angka manual beserta tanggalnya tetap tersedia jika sambungan belum aktif atau data sementara tidak tersedia. Tiga testimoni pilihan dikelola terpisah. Jadwal pembaruan adalah pukul 06.00 WIB setiap hari. Selama konfigurasi belum lengkap, tugas berhenti sebelum menghubungi Google.
 
 - Periksa persetujuan Google untuk proyek Profil Bisnis dan penggunaan ringkasan di beranda publik. Gunakan lokasi Hans Batik di Wiradadi yang terverifikasi dan akses OAuth pemilik. Jangan mengaktifkan penagihan atau Places API untuk fitur ini.
-- Untuk aktivasi di paket gratis, ikat namespace Workers KV khusus ke `GBP_RATING` dan tetapkan Cron Trigger `0 23 * * *` (UTC). Gunakan ID lokasi numerik Profil Bisnis untuk `GBP_LOCATION_ID`, bukan Place ID Maps. Simpan `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, dan `GBP_REFRESH_TOKEN` di Workers Secrets. Jangan masukkan nilainya ke GitHub atau percakapan.
+- Konfigurasi Wrangler menetapkan Workers KV khusus `GBP_RATING` dan Cron Trigger `0 23 * * *` (UTC). Gunakan ID lokasi numerik Profil Bisnis untuk `GBP_LOCATION_ID`, bukan Place ID Maps. Simpan `GBP_CLIENT_ID`, `GBP_CLIENT_SECRET`, dan `GBP_REFRESH_TOKEN` di Workers Secrets. Jangan masukkan nilainya ke GitHub atau percakapan.
 - Hanya setelah persetujuan, tetapkan `GBP_PUBLIC_SUMMARY` menjadi `approved`. Periksa hasil pembaruan pertama dan tanggal di beranda. Hapus pengaturan ini untuk menghentikan pembaruan dan kembali ke angka manual.
 - Worker hanya meminta ringkasan dari `locations.getReviewSummary`. Data sementara kedaluwarsa setelah 48 jam. Jika tanggal pemeriksaan tidak berubah setelah dua jadwal, periksa akses lokasi, hasil tugas terjadwal, kuota gratis, dan izin OAuth. API ringkasan masih versi alfa.
