@@ -9,7 +9,7 @@ import {
   type PageProps,
 } from '../src/model.ts'
 import { officialChannels } from '../src/channels.ts'
-import { descriptions } from './publicPage.ts'
+import { descriptions, storefront } from './publicPage.ts'
 
 const titles: Record<string, string> = {
   '/': 'Seragam, Aksesori dan Workshop Batik di Sokaraja',
@@ -188,6 +188,10 @@ export function meta(props: PageProps) {
   }
   const tags: Record<string, string> = {
     description: desc,
+    // Public Search Console verification for the Hans Batik URL-prefix property.
+    ...(path === '/' && origin === storefront
+      ? { 'google-site-verification': '5e-NjF9PtKaEfYUJqNeGUa6J6Q7XFbUMGs7Mx-K2FSk' }
+      : {}),
     'og:title': full,
     'og:site_name': 'Hans Batik',
     'og:description': desc,
